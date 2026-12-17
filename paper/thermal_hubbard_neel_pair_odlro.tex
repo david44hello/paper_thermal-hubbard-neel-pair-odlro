@@ -1,0 +1,1820 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,array,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={N\'eel and Superconducting Pair Order Survive Above Absolute Zero in the Strong-Coupling Hubbard Model},
+  pdfauthor={Dave Goel}
+}
+
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Thermal N\'eel and pair order in the Hubbard model]{N\'eel and Superconducting Pair Order Survive Above Absolute Zero in the Strong-Coupling Hubbard Model}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 82B26, 82D40}
+\keywords{Hubbard model, N\'eel order, positive temperature, long-range order, off-diagonal long-range order, Heisenberg antiferromagnet}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove antiferromagnetic long-range order at positive temperature
+in the half-filled repulsive Hubbard model on $\mathbb Z^d$ for every
+$d\ge3$. For sufficiently large $U/t$, the staggered spin structure
+factor per site has a positive lower bound, uniform in the volume, throughout
+$0<T\le c_d t^2/U$. This resolves the positive-temperature
+strong-coupling regime of Lieb's 1993 Problem~1 for the symmetric
+grand-canonical state. We work with the full grand-canonical Gibbs
+state at the symmetric chemical potential, with no applied field or
+additional exchange interaction. The result holds for every pattern of real
+nearest-neighbour hopping strengths in a fixed relative neighbourhood
+of $t$. It gives superconducting off-diagonal long-range order of
+on-site pairs and staggered charge order in the attractive Hubbard
+model at the same coupling strengths and temperatures, and thermal N\'eel order in the spin-$1/2$ Heisenberg
+antiferromagnet in every dimension $d\ge3$, both for uniform couplings
+and for arbitrary near-uniform bond-by-bond couplings. Starting from the ground-state methods of
+Mishra and Senthilkumar, we control spin currents by a pressure
+bound on the imaginary-time circle and angular fluctuations by the
+relative entropy of a tilted measurement.
+The deduction of the main results from the multiscale estimate is verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{We derive Theorems 1.1 to 1.4 in Lean 4 from the alignment consequence, at the largest scale, of the multiscale estimate (26) of Section 4, which remains outside the formalization. The proofs were checked with lake comparator using nanoda 0.4.32. The identities of Theorems 1.2 and 1.3, the strong-coupling limit behind Theorem 1.4, Lemma 2.1, and part (1) of Lemma 2.2 are proved there with no such input. Lean source: \url{https://github.com/david44hello/paper_thermal-hubbard-neel-pair-odlro/tree/v1/lean}}
+
+\section{Introduction}\label{sec:intro}
+
+A large on-site repulsion suppresses charge fluctuations near half
+filling. Virtual hopping then favours antiparallel spins on neighbouring
+sites. The effective exchange is of order $t^2/U$, but an error small
+on this energy scale per site can still overwhelm the cost of changing
+the direction of the spins slowly across a large box. This makes a
+comparison of bulk free energies alone insufficient to infer long-range
+order.
+
+We obtain three consequences of a uniform estimate on the staggered
+spin in even periodic boxes.
+\begin{itemize}
+\item At strong repulsion, antiferromagnetic order persists up to a
+positive multiple of the exchange scale. The coupling and temperature
+thresholds are independent of the volume.
+\item At strong attraction, the on-site pair correlation matrix has an
+eigenvalue proportional to the volume. The same thermal state exhibits
+a staggered charge-density wave in its two-point function.
+\item For spin-$1/2$ Heisenberg antiferromagnets the thermal order
+bound tolerates arbitrary bond-by-bond deviations from the uniform
+exchange within a dimension-dependent interval.
+\end{itemize}
+
+Lieb posed the half-filled Hubbard ordering question in
+\cite[Problem~1, p.~10]{Lieb93}. Mishra and Senthilkumar
+\cite[Theorems~1.1, 1.2, Corollary~1.3 and Theorem~24.1]{MS}
+established ground-state order at strong coupling, including a
+robustness result in three dimensions. We treat the
+positive-temperature question in dimensions $d\ge3$ for all
+sufficiently strong finite couplings $U/t\ge U_0(d)$ and temperatures
+$0<T\le c_d t^2/U$ (with ineffective thresholds $U_0(d),c_d$) in the
+symmetric grand-canonical state (where $\langle n_x\rangle=1$ at
+every site; no fixed-particle-number canonical assertion is made).
+The attractive result concerns this symmetric grand-canonical state
+as well. Order at weaker couplings and the range of other densities
+supporting order are separate questions.
+
+For the uniform Heisenberg antiferromagnet, Dyson, Lieb and Simon
+\cite{DLS} proved thermal order for sufficiently large spin (or
+spin~$1/2$ in sufficiently high dimension) by infrared bounds and
+reflection positivity. Kennedy, Lieb and Shastry \cite{KLS}
+established ground-state order for spin $1/2$ on the cubic lattice;
+for spin $1/2$ at positive temperature in $d\ge3$, long-range order
+was noted as presumed in \cite[p.~10]{Lieb93}. Lieb also asked for a
+proof robust under loss of exact translation invariance
+\cite[Problem~C]{Lieb99}. Our Heisenberg result establishes thermal
+N\'eel order for spin $1/2$ in every dimension $d\ge3$, both for
+uniform couplings and (addressing a perturbative variant of
+\cite[Problem~C]{Lieb99}) for arbitrary small bond-by-bond variations
+of the exchange. Like the ground-state argument in \cite[\S24]{MS}, our
+proof uses uniform reference systems in boxes of bounded size.
+The original system need satisfy neither translation invariance
+nor reflection positivity.
+
+\subsection{The thermal state and the order parameters}
+
+Let $\Lambda=(\mathbb Z/L\mathbb Z)^d$ with $L\ge4$ even,
+$N=L^d$, and $\varepsilon_x=(-1)^{x_1+\cdots+x_d}$. We use the
+full fermionic Fock space $\mathcal F$ with annihilation operators
+$c_{x\sigma}$ for $\sigma=\uparrow,\downarrow$ satisfying the
+canonical anticommutation relations. Put
+\[
+ n_{x\sigma}=c_{x\sigma}^\dagger c_{x\sigma},\quad
+ n_x=n_{x\uparrow}+n_{x\downarrow},\quad
+ d_x=(n_x-1)^2,\qquad D=\tfrac12\sum_x d_x .
+\]
+Let $t,U>0$ and let $t_{xy}=t_{yx}$ be real hopping strengths.
+We count each nearest-neighbour bond once and set
+\[
+ \mathsf T=-\sum_{\langle xy\rangle,\sigma}
+ \frac{t_{xy}}{t}\big(c_{x\sigma}^\dagger c_{y\sigma}
+                  +c_{y\sigma}^\dagger c_{x\sigma}\big),\qquad
+ H_c(u)=t\mathsf T+uD,\quad u=\pm U.
+\]
+Since $d_x/2=n_{x\uparrow}n_{x\downarrow}-n_x/2+1/2$,
+the chemical potential in the convention with interaction
+$u n_{x\uparrow}n_{x\downarrow}$ is $u/2$. At temperature $T>0$,
+with $\beta=1/T$, write
+\[
+ \gamma_u=\frac{e^{-\beta H_c(u)}}{{\rm Tr}_{\mathcal F}e^{-\beta H_c(u)}},
+ \qquad \langle A\rangle_u={\rm Tr}_{\mathcal F}(\gamma_u A).
+\]
+The particle-hole transformation on both spins,
+$c_{x\sigma}\mapsto\varepsilon_x c_{x\sigma}^\dagger$,
+preserves $H_c(u)$ and exchanges $n_x$ with $2-n_x$. Thus
+$\langle n_x\rangle_u=1$ at every site. Half filling here
+specifies this symmetric grand-canonical state.
+
+Let $\mathbf S_x=\frac12\sum_{\sigma,\sigma'}
+c^\dagger_{x\sigma}\boldsymbol{\sigma}_{\sigma\sigma'}c_{x\sigma'}$
+with the three Pauli matrices $\boldsymbol{\sigma}$, and let
+$\Delta_x=c_{x\downarrow}c_{x\uparrow}$. Our order parameters are
+\begin{align*}
+ q_N(U,T)&=\frac{1}{N^2}\sum_{x,y}\varepsilon_x\varepsilon_y
+                \langle\mathbf S_x\cdot\mathbf S_y\rangle_U,\\
+ p_N(U,T)&=\frac{1}{N^2}\sum_{x,y}
+                \langle\Delta_x^\dagger\Delta_y\rangle_{-U},\\
+ c_N(U,T)&=\frac{1}{N^2}\sum_{x,y}\varepsilon_x\varepsilon_y
+                \langle(n_x-1)(n_y-1)\rangle_{-U}.
+\end{align*}
+They measure the squared order per site, with spin and charge
+staggered and the pair field uniform. A positive thermodynamic
+lower limit is our criterion for long-range order.
+
+\subsection{Results}
+
+Fix $d\ge3$. In the Hubbard estimates we allow
+\begin{equation}\label{eq:hopping}
+          (1-\varepsilon_d)t\le t_{xy}\le (1+\varepsilon_d)t
+                   \quad\text{on every bond}.
+\end{equation}
+The pattern may vary with $L$. Let $R=2^{\lfloor\log_2 L\rfloor}$,
+$\kappa=d-2.20$, and set
+\[
+       b_L=(.06)^2\big(1-e^{-R^\kappa}\big)-\frac{9}{4L^d}.
+\]
+
+\begin{theorem}[Thermal N\'eel order]\label{thm:neel}
+There are $0<\varepsilon_d\le1/20$, $0<c_d\le1/14$, $U_0(d)<\infty$
+and $L_0(d)<\infty$ such that for every even $L\ge L_0(d)$ and every
+choice \eqref{eq:hopping},
+\[
+ U/t\ge U_0(d),\qquad 0<T\le c_d\,t^2/U
+ \quad\Longrightarrow\quad q_N(U,T)\ge b_L.
+\]
+In particular the lower limit along even sides is at least $.0036$.
+\end{theorem}
+
+\begin{theorem}[Thermal pair order]\label{thm:pair}
+For the attractive model with the same hoppings,
+$p_N(U,T)=2q_N(U,T)/3$ at every positive temperature.
+Under the hypotheses of Theorem~\ref{thm:neel} the pair correlation
+matrix has largest eigenvalue at least $2Nb_L/3$.
+\end{theorem}
+
+\begin{theorem}[Staggered charge order]\label{thm:cdw}
+For the attractive model $c_N(U,T)=4q_N(U,T)/3$ at every positive
+temperature. In particular $c_N(U,T)\ge4b_L/3$ in the same range.
+\end{theorem}
+
+The two identities use the partial particle-hole transformation
+\cite[\S1]{Lieb93}. The eigenvalue bound follows by testing the
+pair matrix against the normalized constant vector. The
+superconducting order asserted here is off-diagonal long-range
+order. A transport coefficient would require a further argument.
+
+\begin{theorem}[Nonuniform Heisenberg antiferromagnet]\label{thm:spin}
+Let $J_0>0$, $(1-\varepsilon_d)J_0\le J_{xy}\le(1+\varepsilon_d)J_0$,
+and consider spin $1/2$ at each site with Hamiltonian
+\[
+ H_{\rm spin}=\sum_{\langle xy\rangle}J_{xy}\,\mathbf S_x\cdot\mathbf S_y.
+\]
+For all even $L\ge L_0(d)$ and $0<T\le c_d J_0/4$, the Gibbs
+expectation of $N^{-2}|\sum_x\varepsilon_x\mathbf S_x|^2$ is at least
+$b_L$. The square denotes the sum of the three component squares.
+\end{theorem}
+
+The constant $c_d$ is ineffective. The argument provides an ordered
+temperature interval and makes no estimate of the transition point.
+
+\subsection{How the estimates fit together}
+
+For the repulsive model we abbreviate $H_c=H_c(U)$,
+$\gamma=\gamma_U$, $Z_\beta={\rm Tr}\,e^{-\beta H_c}$,
+$r=t/U$ and $J=t^2/U$. In pressure comparisons the free energy
+cost of a trial state $\rho$ is
+$F=\beta^{-1}D(\rho\Vert\gamma)$, where $D(\rho\Vert\gamma)$
+denotes the quantum relative entropy. We use the letter $T$ also
+for a box size in the finite-scale argument, with inverse temperature
+always denoted by $\beta$.
+
+First we use the local comparison and spin measurements of
+\cite[\S\S2--3, 10--11, 24]{MS} to establish order on a finite
+range of scales. Entropy costs in these comparisons are localized
+to the modified regions. The required range is fixed before
+the lower bounds on $\beta J$ and $U/t$ are chosen.
+
+For the passage to arbitrary scales we need control of signed
+currents in a tilted thermal state. The ground-state energy excess
+would charge the thermal background throughout the volume.
+We instead bound a ratio of partition functions. A cyclic version of
+the record interpolation of \cite[\S\S4--5, 19]{MS} gives the bound
+with constants uniform in the length of the thermal circle.
+The Gibbs variational principle then charges only the free energy
+of the tilt.
+
+Finally we estimate the probability that many boxes lose alignment
+at the same scale. We use planar arrays inside $d$-dimensional
+boxes to express differences of local angular coordinates by
+short spin exchanges. This permits the exponent $\kappa<d-2$
+in the probability estimate, including in dimension three. The
+large-scale argument closes Theorem~\ref{thm:neel}. The other
+conclusions follow by symmetry and a fixed-volume strong-coupling
+limit.
+
+
+\section{Gibbs tilt inequalities, local source bounds, and seeds}\label{sec:thermalseed}
+
+Throughout this section fix an integer $d \ge 3$, an even side $L \ge 4$, and $\Lambda = (\mathbb Z/L\mathbb Z)^d$ with $N = L^d$ sites and bipartition signs $\varepsilon_x = (-1)^{|x|_1}$. For $0 \le \varepsilon \le 1/20$, let $\mathcal T_\varepsilon$ denote the set of real nearest-neighbour hopping patterns $(t_{xy})$ on $\Lambda$ with $t_{xy} = t_{yx} \in [t(1-\varepsilon), t(1+\varepsilon)]$ on every bond. With $r = t/U$, $J = t^2/U$, and $\tilde J_{xy} = t_{xy}^2/U$ (so the effective spin-exchange coupling in Theorem~\ref{thm:spin} is $4\tilde J_{xy}$), recall from Section~\ref{sec:intro} the full-Fock-space Hamiltonian
+\begin{equation}\label{eq:Hcdef}
+  H = H_c(U) = t\mathsf T + U D, \qquad
+  \mathsf T = -\sum_{\langle xy\rangle}\frac{t_{xy}}{t}\,K_{xy}, \qquad
+  D = \frac{1}{2}\sum_{x\in\Lambda} d_x,
+\end{equation}
+where $K_{xy} = \sum_{\sigma\in\{\uparrow,\downarrow\}}(c_{x\sigma}^\dagger c_{y\sigma} + c_{y\sigma}^\dagger c_{x\sigma})$ and $d_x = (n_x - 1)^2$. Since $\frac{1}{2}(n_x-1)^2 = n_{x\uparrow}n_{x\downarrow} - \frac{1}{2}n_x + \frac{1}{2} = (n_{x\uparrow}-\frac{1}{2})(n_{x\downarrow}-\frac{1}{2}) + \frac{1}{4}$, the operator $H_c(U)$ differs from the unshifted grand-canonical Hamiltonian $t\mathsf T + U\sum_x n_{x\uparrow}n_{x\downarrow} - \frac{U}{2}\sum_x n_x$ at $\mu = U/2$ by $\frac{U}{2}N$, and from the centred interaction $t\mathsf T + U\sum_x(n_{x\uparrow}-\frac{1}{2})(n_{x\downarrow}-\frac{1}{2})$ by $\frac{U}{4}N$.
+
+For inverse temperature $\beta = T^{-1} > 0$, define the Hamiltonian pressure functional
+\[
+  \Pi_\beta(K) := \beta^{-1}\log\operatorname{Tr}_{\mathcal F} e^{-\beta K}
+\]
+for any self-adjoint operator $K$ on $\mathcal F$, and for any self-adjoint source $V$ on $\mathcal F$ put
+\[
+  P_\beta(V) := \Pi_\beta(H - V) = \beta^{-1}\log\operatorname{Tr}_{\mathcal F} e^{\beta(-H + V)}.
+\]
+Write $Z_\beta = \operatorname{Tr}_{\mathcal F} e^{-\beta H}$ and $\gamma = \gamma_U = Z_\beta^{-1}e^{-\beta H}$. For any density matrix $\rho$ on $\mathcal F$, the quantum relative entropy $D(\rho\Vert\gamma) = \operatorname{Tr}(\rho\log\rho - \rho\log\gamma) \ge 0$ equals $\beta$ times the excess free energy:
+\begin{equation}\label{eq:freeenergy}
+  \beta^{-1} D(\rho\Vert\gamma)
+  = \big(\operatorname{Tr}(\rho H) - \beta^{-1}S(\rho)\big)
+    - \big(\operatorname{Tr}(\gamma H) - \beta^{-1}S(\gamma)\big),
+\end{equation}
+where $S(\rho) = -\operatorname{Tr}(\rho\log\rho)$. Moreover, for every self-adjoint $V$ and every state $\rho$ on $\mathcal F$, Gibbs variational duality yields
+\begin{equation}\label{eq:gibbsduality}
+  \operatorname{Tr}(\rho V) \le \beta^{-1} D(\rho\Vert\gamma) + P_\beta(V) - P_\beta(0),
+\end{equation}
+since $0 \le D(\rho\Vert\gamma_V) = D(\rho\Vert\gamma) - \beta\operatorname{Tr}(\rho V) + \beta(P_\beta(V) - P_\beta(0))$ for $\gamma_V = e^{\beta(-H+V)}/\operatorname{Tr} e^{\beta(-H+V)}$.
+
+\subsection{Gibbs tilt inequality and local charge and energy bounds}\label{subsec:gibbstilt}
+
+We begin with an exact upper bound on the relative entropy of a symmetrically tilted Gibbs state, valid at every positive temperature.
+
+\begin{lemma}[Gibbs tilt inequality]\label{lem:gibbstilt}
+Let $\gamma = Z_\beta^{-1}e^{-\beta H}$ on $\mathcal F$, let $A > 0$ be a strictly positive operator on $\mathcal F$, and put $Z_A = \operatorname{Tr}(\gamma A^2)$ and $\rho_A = Z_A^{-1} A \gamma A$. Then
+\begin{equation}\label{eq:gibbstilt}
+  \beta^{-1} D(\rho_A\Vert\gamma)
+  \le -\frac{1}{2 Z_A}\operatorname{Tr}\!\big(\gamma\,[A,[A,H]]\big)
+      + \frac{1}{\beta Z_A}\operatorname{Tr}\!\left(\gamma A^2 \log\frac{A^2}{Z_A}\right).
+\end{equation}
+The commutator term can also be written, for $A = e^{K/2}$ with $K$ self-adjoint, as
+\begin{equation}\label{eq:gibbstiltcosh}
+  -\frac{1}{2 Z_A}\operatorname{Tr}\!\big(\gamma\,[A,[A,H]]\big)
+  = \operatorname{Tr}\!\Big(\rho_A\,\big(H - \cosh(\tfrac{1}{2}\operatorname{ad}_K)H\big)\Big).
+\end{equation}
+More generally, if $\{A_\omega\}$ is a measurable family of uniformly bounded strictly positive operators indexed by a probability space $(\Omega,d\omega)$ with $Z = \int \operatorname{Tr}(\gamma A_\omega^2)\,d\omega \in (0,\infty)$ and $\rho = Z^{-1}\int A_\omega \gamma A_\omega\,d\omega$, then
+\begin{equation}\label{eq:gibbstiltavg}
+  \beta^{-1} D(\rho\Vert\gamma)
+  \le -\frac{1}{2 Z}\int \operatorname{Tr}\!\big(\gamma\,[A_\omega,[A_\omega,H]]\big)\,d\omega
+      + \frac{1}{\beta Z}\int \operatorname{Tr}\!\left(\gamma A_\omega^2 \log\frac{A_\omega^2}{Z}\right)\,d\omega.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $\tilde\rho_A = Z_A^{-1}\gamma^{1/2} A^2 \gamma^{1/2}$. Because $\rho_A = Z_A^{-1}(A\gamma^{1/2})(A\gamma^{1/2})^*$ and $\tilde\rho_A = Z_A^{-1}(A\gamma^{1/2})^*(A\gamma^{1/2})$ are isospectral positive operators, we have $S(\rho_A) = S(\tilde\rho_A)$. Using $\log\gamma = -\beta H - \log Z_\beta$, we obtain the exact identity
+\begin{align*}
+  \beta^{-1} D(\rho_A\Vert\gamma)
+  &= \beta^{-1}\big(\operatorname{Tr}(\tilde\rho_A\log\tilde\rho_A)
+     - \operatorname{Tr}(\tilde\rho_A\log\gamma)\big)
+     + \beta^{-1}\operatorname{Tr}\big((\tilde\rho_A - \rho_A)\log\gamma\big) \\
+  &= \beta^{-1} D(\tilde\rho_A\Vert\gamma) + \operatorname{Tr}\big((\rho_A - \tilde\rho_A) H\big).
+\end{align*}
+Since $\gamma$ commutes with $H$, cyclicity of the trace gives
+\[
+  \operatorname{Tr}\big((\rho_A - \tilde\rho_A) H\big)
+  = \frac{1}{Z_A}\operatorname{Tr}\!\left(\gamma\Big(AHA - \frac{1}{2}(A^2 H + H A^2)\Big)\right)
+  = -\frac{1}{2 Z_A}\operatorname{Tr}\!\big(\gamma\,[A,[A,H]]\big).
+\]
+If $A = e^{K/2}$, then
+\[
+  AHA - \frac{1}{2}(A^2 H + HA^2)
+  = A\Big(H - \frac{1}{2}(A H A^{-1} + A^{-1} H A)\Big)A
+  = A\big(H - \cosh(\tfrac{1}{2}\operatorname{ad}_K)H\big)A,
+\]
+which proves \eqref{eq:gibbstiltcosh}.
+
+For the relative entropy term, let $A^2 = \sum_i \lambda_i P_i$ be the spectral decomposition of $A^2$ with $\lambda_i > 0$ and nonzero orthogonal projections $P_i$ summing to $I$. Since $\gamma = Z_\beta^{-1}e^{-\beta H} > 0$, we have $q_i = \operatorname{Tr}(\gamma P_i) > 0$; put $p_i = \lambda_i q_i / Z_A$, so $p$ and $q$ are probability distributions. Consider the completely positive trace-preserving classical-to-quantum channel $\Phi(r) = \sum_i r_i q_i^{-1}\gamma^{1/2} P_i \gamma^{1/2}$, which sends $q$ to $\gamma$ and $p$ to $\tilde\rho_A$. By the data-processing inequality for quantum relative entropy,
+\[
+  D(\tilde\rho_A\Vert\gamma) = D(\Phi(p)\Vert\Phi(q))
+  \le \sum_i p_i \log\frac{p_i}{q_i}
+  = \frac{1}{Z_A}\sum_i \lambda_i q_i \log\frac{\lambda_i}{Z_A}
+  = \frac{1}{Z_A}\operatorname{Tr}\!\left(\gamma A^2 \log\frac{A^2}{Z_A}\right).
+\]
+This yields \eqref{eq:gibbstilt}. For \eqref{eq:gibbstiltavg}, write $Z_\omega = \operatorname{Tr}(\gamma A_\omega^2) > 0$, $w_\omega = Z_\omega/Z$, and $\rho = \int w_\omega \rho_{A_\omega}\,d\omega$. Joint convexity of relative entropy gives $D(\rho\Vert\gamma) \le \int w_\omega D(\rho_{A_\omega}\Vert\gamma)\,d\omega$. Applying \eqref{eq:gibbstilt} to each $\omega$ and noting that
+\[
+  \int w_\omega \frac{1}{Z_\omega}
+    \operatorname{Tr}\!\left(\gamma A_\omega^2 \log\frac{A_\omega^2}{Z_\omega}\right)d\omega
+  = \frac{1}{Z}\int \operatorname{Tr}\!\left(\gamma A_\omega^2 \log\frac{A_\omega^2}{Z}\right)d\omega
+    - \int w_\omega \log w_\omega\,d\omega,
+\]
+where $\int w_\omega\log w_\omega\,d\omega \ge 0$ by Jensen's inequality on $(\Omega,d\omega)$, yields \eqref{eq:gibbstiltavg}.
+\end{proof}
+
+Next we derive the volume-independent thermal replacements for the local charge and cube-energy bounds of \cite[Lemma~3.2]{MS}.
+
+\begin{lemma}[Local charge and cube-energy bounds]\label{lem:localcharge}
+Assume $\beta J \ge 1$ and $(t_{xy}) \in \mathcal T_\varepsilon$ with $0 \le \varepsilon \le 1/20$. There is a constant $C = C(d) < \infty$ such that for every density matrix $\rho$ on $\mathcal F$:
+\begin{enumerate}
+\item For every subset $V \subset \Lambda$,
+\begin{equation}\label{eq:localcharge}
+  \frac{U}{4}\sum_{x\in V}\operatorname{Tr}(\rho d_x)
+  \le \beta^{-1} D(\rho\Vert\gamma) + C J |V|.
+\end{equation}
+\item For every collection $\mathcal Q$ of pairwise disjoint lattice cubes $Q \subset \Lambda$ having at most $L-1$ sites per coordinate direction (regarded as embedded cubes in periodic lifts, so each $H_Q$ retains precisely the bonds internal to the lifted cube), with union $V = \bigcup_{Q\in\mathcal Q} Q$ and $A$ bonds of $\Lambda$ connecting distinct cubes or connecting $V$ to $\Lambda\setminus V$, writing $E_Q = \min\operatorname{spec}_{\mathcal F(Q)} H_Q$,
+\begin{equation}\label{eq:localenergy}
+  \sum_{Q\in\mathcal Q} \big(\operatorname{Tr}(\rho H_Q) - E_Q\big)
+  \le 2\beta^{-1} D(\rho\Vert\gamma) + \frac{2 |V|\log 4}{\beta} + C J A.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Order the fermionic modes in $V$ before those in $V^c = \Lambda\setminus V$ so that $\mathcal F(\Lambda) \cong \mathcal F(V) \otimes \mathcal F(V^c)$, with $\dim\mathcal F(V) = 4^{|V|}$. Write $H = H_V + H_{V^c} + H_{\mathrm{bd}}$, where $H_V = t\mathsf T_V + \frac{U}{2}\sum_{x\in V} d_x$ collects all hopping bonds with both endpoints in $V$ together with the on-site charge term on $V$, $H_{V^c}$ collects the analogous terms on $V^c$, and $H_{\mathrm{bd}}$ collects the hopping bonds with one endpoint in $V$ and one in $V^c$.
+
+For (1), define the product trial state $\sigma = \sigma_V \otimes \rho_{V^c}$, where $\rho_{V^c} = \operatorname{Tr}_{\mathcal F(V)}\rho$ and $\sigma_V = \bigotimes_{x\in V} {|\uparrow\rangle_x\langle\uparrow|_x}$ is the pure all-singles state on $V$. Because $\sigma_V$ has definite fermion number $1$ at every site of $V$, every hopping term touching $V$ has zero expectation in $\sigma$, and $d_x\sigma_V = 0$ on $V$; thus $\operatorname{Tr}(\sigma H_V) = \operatorname{Tr}(\sigma H_{\mathrm{bd}}) = 0$. Since $\sigma$ is a product state with $S(\sigma_V) = 0$, subadditivity of von Neumann entropy gives
+\[
+  S(\rho) - S(\sigma) \le S(\rho_V) + S(\rho_{V^c}) - S(\rho_{V^c}) = S(\rho_V) \le |V|\log 4.
+\]
+By \eqref{eq:freeenergy} and the Gibbs variational principle,
+\begin{align*}
+  \beta^{-1} D(\rho\Vert\gamma)
+  &\ge \big(\operatorname{Tr}(\rho H) - \beta^{-1}S(\rho)\big)
+       - \big(\operatorname{Tr}(\sigma H) - \beta^{-1}S(\sigma)\big) \\
+  &\ge \frac{U}{2}\sum_{x\in V}\operatorname{Tr}(\rho d_x)
+       + \operatorname{Tr}\!\big(\rho(t\mathsf T_V + H_{\mathrm{bd}})\big)
+       - \frac{|V|\log 4}{\beta}.
+\end{align*}
+Each bond operator $K_{xy}$ satisfies $(1-d_x)K_{xy}(1-d_x) = 0$ at any single endpoint $x$, since $c_{x\sigma}^\dagger$ and $c_{x\sigma}$ map single occupancy into $\{0,2\}$-occupancy. Hence $K_{xy} = d_x K_{xy} + (1-d_x)K_{xy}d_x$, and by $\|K_{xy}\| \le 2$ and Cauchy--Schwarz,
+\begin{equation}\label{eq:hopdefect}
+  |\operatorname{Tr}(\rho K_{xy})| \le 4\sqrt{\operatorname{Tr}(\rho d_x)}.
+\end{equation}
+Every bond in $t\mathsf T_V + H_{\mathrm{bd}}$ has at least one endpoint in $V$, each site $x \in V$ belongs to at most $2d$ bonds, and $|t_{xy}| \le (1+\varepsilon)t \le 2t$. Applying \eqref{eq:hopdefect} at one chosen endpoint in $V$ per bond and Young's inequality $8t\sqrt{p_x} \le \frac{U}{8d}p_x + 128d J$ gives
+\[
+  \big|\operatorname{Tr}\!\big(\rho(t\mathsf T_V + H_{\mathrm{bd}})\big)\big|
+  \le \frac{U}{4}\sum_{x\in V}\operatorname{Tr}(\rho d_x) + 256 d^2 J |V|.
+\]
+Combining the last two displays and using $\beta^{-1}\log 4 \le (\log 4) J$ for $\beta J \ge 1$ yields \eqref{eq:localcharge}.
+
+For (2), decompose $H = \sum_{Q\in\mathcal Q} H_Q + H_{V^c} + H_{\mathrm{cross}}$, where $H_{\mathrm{cross}}$ consists of the $A$ hopping bonds crossing between distinct cubes or across $\partial V$. Let $|\psi_Q\rangle$ be a ground state of $H_Q$ on $\mathcal F(Q)$ with definite fermion number, and form the product trial state $\sigma = \big(\bigotimes_{Q\in\mathcal Q}|\psi_Q\rangle\langle\psi_Q|\big) \otimes \rho_{V^c}$. Each bond in $H_{\mathrm{cross}}$ changes the fermion number on the cube $Q$ containing an endpoint in $V$ by $\pm 1$, so $\operatorname{Tr}(\sigma H_{\mathrm{cross}}) = 0$. Moreover $S(\sigma) = S(\rho_{V^c})$, whence $S(\rho) - S(\sigma) \le |V|\log 4$. Applying the Gibbs variational principle gives
+\begin{equation}\label{eq:cubevar}
+  \sum_{Q\in\mathcal Q}\big(\operatorname{Tr}(\rho H_Q) - E_Q\big)
+  \le \beta^{-1} D(\rho\Vert\gamma) + \frac{|V|\log 4}{\beta} + |\operatorname{Tr}(\rho H_{\mathrm{cross}})|.
+\end{equation}
+For each of the $A$ crossing bonds in $H_{\mathrm{cross}}$, select one endpoint belonging to $V$, and let $V_{\partial} \subset V$ be the set of selected endpoints, so $|V_{\partial}| \le A$. Applying \eqref{eq:hopdefect} at the selected endpoint of each crossing bond and Young's inequality gives
+\[
+  |\operatorname{Tr}(\rho H_{\mathrm{cross}})|
+  \le \frac{U}{4}\sum_{x\in V_{\partial}}\operatorname{Tr}(\rho d_x) + C_d J A.
+\]
+Bounding $\frac{U}{4}\sum_{x\in V_{\partial}}\operatorname{Tr}(\rho d_x)$ by part~(1) applied to $V_{\partial}$ and substituting into \eqref{eq:cubevar} yields \eqref{eq:localenergy}.
+\end{proof}
+
+\subsection{Finite-temperature local source bound}\label{subsec:thermalsource}
+
+We now show that the local source bound of \cite[Theorem~2.1, Theorem~10.1, Proposition~24.3]{MS} transfers to the exact thermal pressure $P_\beta$ for all $\beta J \ge 1$ with no additional volume- or temperature-dependent error.
+
+\begin{theorem}[Finite-temperature local source bound]\label{thm:thermalsource}
+Fix $d \ge 3$ and $M < \infty$. Let $4 \le S \le B < \infty$, let $L \ge 12 B$ be even, and let $0 \le \varepsilon \le 1/20$. Consider $k$ disjoint cubes of a common integer side $T \in [S, B]$, disjoint subcubes $Q$ of sides $\ell_Q$ inside them, and a real function $h$ supported on their union with $|h_i| \le M$ and $\sum_{i\in Q} h_i = 0$ for each $Q$. Put $F = J\sum_i h_i \varepsilon_i S_i^a$ for a fixed unit axis $a \in S^2$. There exist constants $C = C(d)$, $C_M = C(d, M)$, $C_1 = C_1(d)$, $C_{B,M} = C(d,B,M)$, and $r_{B,M} = r(d,B,M) > 0$, independent of $k$, $L$, $\beta$, and the hopping pattern $(t_{xy}) \in \mathcal T_\varepsilon$, such that for all $0 < r \le r_{B,M}$ and all $\beta J \ge 1$,
+\begin{equation}\label{eq:thermalsource}
+  P_\beta(F) - P_\beta(0)
+  \le C J \sum_Q \ell_Q^2 \sum_{i\in Q} h_i^2
+      + C_M J k T^{d-2}\log^2 T
+      + C_{B,M} J r k
+      + C_1 \varepsilon J T^d k.
+\end{equation}
+In particular, by \eqref{eq:gibbsduality}, for every density matrix $\rho$ on $\mathcal F$,
+\begin{equation}\label{eq:thermalsourceform}
+  \operatorname{Tr}(\rho F)
+  \le \beta^{-1} D(\rho\Vert\gamma)
+      + C J \sum_Q \ell_Q^2 \sum_{i\in Q} h_i^2
+      + C_M J k T^{d-2}\log^2 T
+      + C_{B,M} J r k
+      + C_1 \varepsilon J T^d k.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By spin-rotation invariance of $H$ we take $a = e_3$. We follow \cite[\S\S2, 10, 24.2--24.3]{MS} directly at finite $\beta$, verifying each step where \cite{MS} passed to $\beta \to \infty$.
+
+\emph{Step 1: Mixed derivative and wall insertion for a single cube.}
+Centre one cube of side $T$ at the origin in lifted coordinates, and set $D_T = \{i : |i|_\infty \le T\}$ and $W = \{i : |i|_\infty = 3T\}$. Let $F = J\sum_{i\in D_T} h_i \varepsilon_i S_i^3$ with $|h_i| \le M$, and let $V$ be any longitudinal on-site field along axis~$3$ supported outside $\{i : |i|_\infty \le 3T + 3\}$. Put $X_i = \varepsilon_i S_i^1$, $C_W = 64 d^2 7^{d-1}$, $a_i = J T^{2d+6}\mathbf 1_{D_T}(i)$, $b_i = C_W J T^{2d+4}\mathbf 1_W(i)$, $A = 2\sum_i a_i X_i$, and $B_W = 2\sum_i b_i X_i$, using the dimension-generic formulas of \cite[\S10.2]{MS} (which apply verbatim at $d = 3$ as well, matching \cite[\S2.3]{MS} up to constants). The finite-temperature defect estimate \cite[(2.6), (10.3)]{MS} holds for arbitrary $(t_{xy}) \in \mathcal T_\varepsilon$ and arbitrary on-site Zeeman energies $Z_i$ (minimum $z_i^*$): in the corresponding Gibbs state,
+\begin{equation}\label{eq:sitedefectbeta}
+  \frac{U p_i}{2} + \langle Z_i\rangle - z_i^* \le 16 d (1+\varepsilon) t \sqrt{p_i} + \beta^{-1}\log 4,
+  \qquad p_i = \langle d_i\rangle.
+\end{equation}
+For $\beta J \ge 1$ this gives $p_i \le C_d (J + \beta^{-1})/U \le C'_d r^2$ and $t\sqrt{p_i} \le C''_d J$. Applying the finite-$\beta$ mixed-derivative inequality \cite[(10.4)]{MS} separately in the longitudinal backgrounds $V + F$ and $V$ with the cutoff $\eta = T^{-(3d+12)}$ of \cite[\S10.2]{MS} and subtracting yields, for $\Delta_{\beta,F}(V') := P_\beta(V' + F) - P_\beta(V')$,
+\[
+  \big|\Delta_{\beta,F}(V + B_W) - \Delta_{\beta,F}(V)
+       - \Delta_{\beta,F}(V + A + B_W) + \Delta_{\beta,F}(V + A)\big|
+  \le C_d J T^{d-2}\log^2 T.
+\]
+Let $P_i^x$ denote the projection onto the singly occupied state at $i$ with $X_i = \frac{1}{2}$. For every $s \in [0,1]$, in the Gibbs state with background $V + A + sF$ (with or without $B_W$), the field $V$ vanishes on $D_T$ and the Zeeman energy at $i \in D_T$ is $Z_i = -2a_i X_i - s J h_i \varepsilon_i S_i^3$, so $z_i^* \le -a_i$ and \eqref{eq:sitedefectbeta} gives $J T^{2d+6}\langle 1 - P_i^x\rangle \le (C'_d + M)J$. Since $P_i^x S_i^3 P_i^x = 0$, Cauchy--Schwarz yields $|\langle S_i^3\rangle| \le \frac{3}{2}\langle 1 - P_i^x\rangle^{1/2} \le C_{d,M} T^{-d-3}$ on $D_T$. Integrating $\partial_s P_\beta(V' + A + sF) = \langle F\rangle_{V'+A+sF}$ over $s \in [0,1]$ bounds $|\Delta_{\beta,F}(V' + A)| \le C_{d,M} J T^{-3}$, whence
+\begin{equation}\label{eq:wallinsbeta}
+  \big|\Delta_{\beta,F}(V + B_W) - \Delta_{\beta,F}(V)\big|
+  \le C_{d,M} J T^{d-2}\log^2 T.
+\end{equation}
+
+\emph{Step 2: Local Schrieffer--Wolff rotation at finite $\beta$.}
+Let $X$ be the set of all edges incident to $W$, so $|X| \le 2d|W| \le 4 d^2 (7T)^{d-1}$. With $Z_{\mathrm{loc}} = -V - B_W$ or $-V - B_W - F$, split the hopping $\mathsf T_X$ on $X$ into $\mathsf T_{X,0} + \mathsf T_{X,*}$ according to whether $D$ changes by $0$ or $\pm 1$, put $S_* = (\operatorname{ad}_D)^{-1}\mathsf T_{X,*}$, let $H_1 = e^{r S_*}(H + Z_{\mathrm{loc}}) e^{-r S_*}$ be the unitarily rotated Hamiltonian of \cite[(2.9), \S24.2]{MS}, and let $H_2 = U D + t\mathsf T_{\mathrm{out}} + Z_{\mathrm{loc}} - 4\sum_{ij\in X} \tilde J_{ij} P_{ij}$ be the compressed operator \cite[(24.2)]{MS}, where $P_{ij} = (\frac{1}{4} - \mathbf S_i\cdot\mathbf S_j)(1-d_i)(1-d_j)$ denotes the two-site singlet projection on singly occupied pairs. Unitary invariance gives $\Pi_\beta(H_1) = \Pi_\beta(H + Z_{\mathrm{loc}})$. Testing $H_2$ in the Gibbs state $\gamma_1$ of $H_1$ and $H_1$ in the Gibbs state $\gamma_2$ of $H_2$ cancels the entropies identically and gives
+\[
+  \big|\Pi_\beta(H_1) - \Pi_\beta(H_2)\big|
+  \le \max\!\Big\{\big|\operatorname{Tr}(\gamma_1(H_1 - H_2))\big|,\;
+                  \big|\operatorname{Tr}(\gamma_2(H_1 - H_2))\big|\Big\}.
+\]
+In the Gibbs state $\gamma_0 = e^{-r S_*}\gamma_1 e^{r S_*}$ of $H + Z_{\mathrm{loc}}$, \eqref{eq:sitedefectbeta} gives $\operatorname{Tr}(\gamma_0 d_i) \le C_d r^2$ for every site $i$ in the finite support of $S_*$; using $\|d_i \gamma_1^{1/2}\|_2 = \|d_i e^{r S_*}\gamma_0^{1/2}\|_2 \le \|d_i \gamma_0^{1/2}\|_2 + \|e^{r S_*} - I\| = O_{|X|}(r)$ and squaring gives $\operatorname{Tr}(\gamma_1 d_i) = O_{|X|}(r^2)$. In $\gamma_2$, the one-site deletion argument of \cite[(2.6), \S10.3]{MS} includes the bounded singlet projections (norm $\le 4(1+\varepsilon)^2 J$ per edge, at most $2d$ edges per site) and the entropy term $\beta^{-1}\log 4 \le (\log 4)J$, giving $\frac{U}{2} p_i \le 16d(1+\varepsilon)t\sqrt{p_i} + C_d J$ and hence $p_i \le C'_d r^2$. Because $\mathsf T_{X,0}$ vanishes on both sides of the local all-singles subspace, the Cauchy--Schwarz estimate of \cite[\S2.4]{MS} yields
+\[
+  \big|\Pi_\beta(H + Z_{\mathrm{loc}}) - \Pi_\beta(H_2)\big| \le C_{d,T,M} J r.
+\]
+
+\emph{Step 3: Wall compression at finite $\beta$.}
+Decompose $H_2 = H_{\mathrm{in}} + H_{\mathrm{out}} + H_W + \Delta_W$, where
+\[
+  H_W := \frac{U}{2}\sum_{i\in W} d_i - B_W \quad\text{on }\mathcal F(W), \qquad
+  \Delta_W := -4\sum_{ij\in X} \tilde J_{ij} P_{ij},
+\]
+and $H_{\mathrm{in}}, H_{\mathrm{out}}$ act strictly on the interior and exterior of $W$ respectively. At each site $i \in W$, the operator $\frac{U}{2} d_i - 2 b_i X_i$ has unique ground state $|\psi_{W,i}\rangle$ (the single spin with $X_i = \frac{1}{2}$, energy $-b_i$); flipping the spin raises the energy by $2b_i$, while a charge defect raises it by $\frac{U}{2} + b_i$. Hence the product ground state $|\psi_W\rangle = \bigotimes_{i\in W}|\psi_{W,i}\rangle$ on $\mathcal F(W)$ has energy $e_W = -\sum_{i\in W} b_i$ and spectral gap at least $g_W := C_W J T^{2d+4}$, giving the full-space operator inequality
+\[
+  H_W \ge e_W I + g_W \Pi_W^\perp
+\]
+for $\Pi_W = |\psi_W\rangle\langle\psi_W|$ and $\Pi_W^\perp = I - \Pi_W$. Meanwhile $\|\Delta_W\| \le D_* := 4(1+\varepsilon)^2 J|X| \le C_d J T^{d-1}$, so $g_W \ge 8 D_*$ for all $T \ge 4$. Set $H_2^{\mathrm{comp}} = \Pi_W H_2 \Pi_W$ on $\Pi_W\mathcal F$ and define
+\[
+  \Pi_\beta^{\mathrm{comp}}(H_2)
+  := \beta^{-1}\log\operatorname{Tr}_{\Pi_W\mathcal F} e^{-\beta H_2^{\mathrm{comp}}}.
+\]
+Testing $H_2$ with the Gibbs state of $H_2^{\mathrm{comp}}$ on $\Pi_W\mathcal F$ gives $\Pi_\beta(H_2) \ge \Pi_\beta^{\mathrm{comp}}(H_2)$. For the upper bound, take any $\phi = \phi_0 + \phi_1$ ($\phi_0 = \Pi_W\phi$, $\phi_1 = \Pi_W^\perp\phi$). By Cauchy--Schwarz,
+\[
+  2|\langle\phi_0,\Delta_W\phi_1\rangle|
+  \le \frac{2 D_*^2}{g_W}\|\phi_0\|^2 + \frac{g_W}{2}\|\phi_1\|^2.
+\]
+Combining this with $H_W \ge e_W I + g_W\Pi_W^\perp$ and $\Pi_W^\perp\Delta_W\Pi_W^\perp \ge -D_*\Pi_W^\perp$ yields on $\mathcal F(\Lambda) = \mathcal F(W)\otimes\mathcal F(W^c)$:
+\[
+  H_2 \ge \Big(H_2^{\mathrm{comp}} - \frac{2 D_*^2}{g_W}\Pi_W\Big)
+         \oplus \Big(\big(H_{\mathrm{in}} + H_{\mathrm{out}} + e_W + \tfrac{g_W}{2} - D_*\big)\Pi_W^\perp\Big).
+\]
+Since $H_{\mathrm{in}} + H_{\mathrm{out}} + e_W \ge H_2^{\mathrm{comp}}|_{\mathcal F(W^c)} - D_*$ and $\dim(\Pi_W^\perp\mathcal F(W)) < 4^{|W|}$, Weyl's monotonicity theorem gives
+\[
+  \operatorname{Tr}_{\mathcal F} e^{-\beta H_2}
+  \le \Big(e^{\beta \frac{2 D_*^2}{g_W}} + 4^{|W|} e^{-\beta(\frac{g_W}{2} - 2 D_*)}\Big)
+      \operatorname{Tr}_{\Pi_W\mathcal F} e^{-\beta H_2^{\mathrm{comp}}}.
+\]
+Because $g_W \ge 8 D_*$, we have $\frac{g_W}{2} - 2 D_* \ge \frac{g_W}{4}$. Moreover $|W|\log 4 \le 2d(7T)^{d-1}\log 4 \le \frac{1}{8} C_W T^{2d+4} \le \frac{1}{8}\beta g_W$ for every $T \ge 4$ and $\beta J \ge 1$. Taking $\beta^{-1}\log$ gives
+\[
+  0 \le \Pi_\beta(H_2) - \Pi_\beta^{\mathrm{comp}}(H_2)
+  \le \frac{2 D_*^2}{g_W} + \beta^{-1} e^{-\beta g_W / 8}
+  \le C_d J T^{-6}.
+\]
+Since $H_2^{\mathrm{comp}}$ splits as a sum of commuting interior and exterior even fermion operators, the exterior pressure cancels identically in the difference with and without $F$. Comparing with the reference torus $\Lambda'$ of side $12 T$ (with amplitudes $t'_{ij}$ agreeing with $t_{ij}$ on edges touching $Q_* = \{|i|_\infty \le 3T+1\}$ and $t$ outside, as in \cite[\S24.3]{MS}) and removing the wall via \eqref{eq:wallinsbeta} on both tori reduces $\Delta_{\beta,F}(V)$ to the reference torus $\Lambda'$ at cost $C_{d,M} J T^{d-2}\log^2 T + C_{d,T,M} J r$.
+
+\emph{Step 4: Reduction to finite-$\beta$ Heisenberg Gaussian domination and colouring.}
+Applying Step~2 to all edges of $\Lambda'$ yields $H_2' = U D - F - 4\sum_{ij\subset\Lambda'} \tilde J'_{ij} P_{ij}$ (with $\tilde J'_{ij} = t'^2_{ij}/U$), which commutes with $D$. On $\mathcal S = \{D = 0\}$, $H_2'|_{\mathcal S} = H_s^w - F$ with $H_s^w = 4\sum_{ij\subset\Lambda'} \tilde J'_{ij}(\mathbf S_i\cdot\mathbf S_j - \frac{1}{4})$. On $\mathcal S^\perp$, $D \ge \frac{1}{2}$, so for $r \le r_{d,T,M}$ small we have $H_2'|_{\mathcal S^\perp} \ge (\frac{U}{4} + \min\operatorname{spec}(H_s^w - F))I_{\mathcal S^\perp}$. Writing $P_{\beta,s}^w(F) = \beta^{-1}\log\operatorname{Tr}_{\mathcal S} e^{-\beta(H_s^w - F)}$, Weyl monotonicity gives
+\[
+  0 \le \Pi_\beta(H_2') - P_{\beta,s}^w(F)
+  \le \beta^{-1} 4^{(12T)^d} e^{-\beta U / 4} \le J r
+\]
+for all $\beta J \ge 1$ and $r \le r_{d,T,M}$ (since $\beta U = (\beta J)r^{-2} \ge r^{-2}$). Comparing $H_s^w$ to the uniform spin Hamiltonian $H_s$ on $\Lambda'$ uses that $\Pi_\beta$ is $1$-Lipschitz in operator norm and $\|H_s^w - H_s\| \le C_d \varepsilon J T^d$. Finally, the finite-$\beta$ reflection-positivity step in the proof of \cite[Lemma~2.5, \S10.4]{MS} yields $\operatorname{Tr}_{\mathcal S} e^{-\beta H_s(u)} \le \operatorname{Tr}_{\mathcal S} e^{-\beta H_s(0)}$ directly at every $\beta > 0$, giving
+\[
+  P_{\beta,s}(F) - P_{\beta,s}(0) \le \frac{J}{8}(h,(-\Delta)^+ h) \le J \sum_Q \ell_Q^2 \sum_{i\in Q} h_i^2.
+\]
+As in \cite[\S10.5]{MS}, order the $k$ cubes and colour them with at most $m = 11^d$ colours so that for each cube its $(3T+3)$-enlargement misses all earlier original cubes of the same colour; thus the sum of all earlier tests in that colour is an admissible background $V$. Telescoping within each colour (with $m F_{\mathrm{col}}$) and averaging over colours by convexity of $P_\beta$ gives \eqref{eq:thermalsource}. Inequality \eqref{eq:thermalsourceform} follows from \eqref{eq:gibbsduality}.
+\end{proof}
+
+\subsection{Finite-scale thermal seed estimate}\label{subsec:thermalseed}
+
+We recall the product measurement and smoothed spin averages of \cite[\S\S3.1, 9.2]{MS}. At each site $x \in \Lambda$, independently, choose a unit axis $a_x \in S^2$ uniformly with respect to normalized surface measure $\sigma$ on $S^2$, measure $a_x\cdot\mathbf S_x$ on the singly occupied subspace at $x$, and record a fair sign $\xi_x \in \{\pm\frac{1}{2}\}$ on empty or doubly occupied sites; equivalently, the one-site measurement has operator-valued density $E_x(dn) = (I + 2\varepsilon_x n\cdot\mathbf S_x)\,d\sigma(n)$ on $\mathcal F_x$ with recorded vector $m_x = 3\varepsilon_x a_x\xi_x$ ($|m_x| = 3/2$, first moment $\varepsilon_x\mathbf S_x$). Fix a smooth probability density $\varphi \ge 0$ on $\mathbb R^d$ supported in the unit maximum-norm cube and positive in its interior, and form the periodic-lift smoothed averages $u_s(y) = \sum_x w_{s,y}(x) m_x$ with $w_{s,y}(x) \propto \varphi((x-y)/s)$. We now establish the finite-scale simultaneous seed bound needed as input for the multiscale induction.
+
+\begin{theorem}[Finite-scale thermal seed estimate]\label{thm:thermalseed}
+Fix $d \ge 3$ and constants $C_* \ge 1$ and $\rho_0 > 0$. There exist constants $c_0 = 0.07$, $c = c(d,C_*,\rho_0,\varphi) > 0$, and $T_0 = T_0(d,C_*,\rho_0,\varphi) < \infty$ with the following property. For every fixed integer $T \ge T_0$, there exist $\beta_1(T) < \infty$, $\varepsilon_1(T) \in (0, 1/20]$, and $r_1(T) > 0$ (depending on $d,C_*,\rho_0,\varphi$ and $T$, but not on $L$, $k$, $m$, $\ell$, or the positions of the cubes) such that for every hopping pattern in $\mathcal T_{\varepsilon_1(T)}$, every $0 < r \le r_1(T)$, every inverse temperature $\beta$ with $\beta J \ge \beta_1(T)$, and every even $L$ sufficiently large depending on $T$: if $k$ disjoint cubes of side $T$ are given, and $m$ disjoint cubes of a common side $\ell$ have centres in the concentric $C_* T$-enlargements of the given cubes with
+\[
+  (\log T)^{0.95} \le \ell \le T^{1/2}, \qquad m \ge \rho_0 k (T/\ell)^{\alpha},
+\]
+where $\alpha = 1.03$ for $d = 3$ and $\alpha = d - 2 + 1/(20d)$ for $d \ge 4$, then under the product-measurement law of the grand-canonical Gibbs state $\gamma$,
+\begin{equation}\label{eq:thermalseed}
+  \mathbb P(\text{all $m$ specified cubes fail to be good}) \le \exp(-c m \ell^{d - 2 + 0.2}),
+\end{equation}
+where a cube centred at $z$ is good if $\inf_{D_z}|u_s(y)| \ge c_0$ and $\sup_{(s,y),(s',y')\in D_z}|u_s(y)-u_{s'}(y')| \le (\log\ell)^{-30}$ on $D_z = \{(s,y): \ell/4 \le s \le \ell,\ |y-z|_\infty \le 30\ell\}$.
+\end{theorem}
+
+\begin{proof}
+We follow \cite[\S\S3.2--3.4, 11.1--11.3, 24.4]{MS}, replacing every ground-state energy excess $\langle G_U\rangle$ by $\beta^{-1}D(\cdot\Vert\gamma)$ via Lemmas~\ref{lem:gibbstilt}--\ref{lem:localcharge} and Theorem~\ref{thm:thermalsource}. On a finite cube $Q$ of dyadic side $S < L$, \cite[Lemma~3.3, Proposition~3.4, Proposition~11.2, \S24.4]{MS} (with the $d\ge 4$ non-uniform comparison collected in Proposition~\ref{prop:nonunif-higher-d}; note that on $\mathcal F(Q)$, the local Schrieffer--Wolff rotations rely only on integrality of $D_Q$-charge differences for number-preserving operators) apply to an \emph{arbitrary} state on $\mathcal F(Q)$: tiling $Q$ by cells $B$ of dyadic side $b \mid S$ with $b = \lfloor \kappa_0 S^{1/2}\rfloor_2$ ($d=3$) or $b = \lfloor \kappa_0 S^{1/d}\rfloor_2$ ($d \ge 4$) for a sufficiently small fixed $\kappa_0 > 0$,
+\begin{equation}\label{eq:prop34}
+  \frac{\operatorname{Tr}(\rho H_Q) - E_Q}{J S^d} + r + S^{-1} + C_2 \varepsilon \le c_1 b^{-2}
+  \implies \frac{b^d}{S^d}\sum_{B\subset Q}\operatorname{Tr}(\rho A_B) \ge c_2 = 0.010,
+\end{equation}
+where $A_B = M_B\cdot M_B$ and $M_B = |B|^{-1}\sum_{x\in B}\varepsilon_x \mathbf S_x$, and the $+C_2\varepsilon$ term arises from comparing the weighted and uniform spin operators on the same open cube $Q$ (norm difference $\le C_d \varepsilon S^d$) before closing the boundary at cost $O_d(S^{-1})$ as in \cite[(24.5)--(24.6)]{MS}.
+
+\emph{Part 1: Simultaneous length concentration.}
+Let $\mathcal Q$ be a family of $M$ disjoint cubes of dyadic side $S$ ($128\ell \le S < 256\ell < L$ for $L$ large depending on $T$) with union $V$, tiled by cells $B$ of dyadic side $b$ as above, and put $Z = \sum_{B\subset V} b^d A_B$, so $0 \le Z \le \frac{3}{4}|V|$. For $u \ge 0$, set $A_u = e^{-u Z / 2}$, $Z_u = \operatorname{Tr}(\gamma e^{-u Z})$, $\rho_u = Z_u^{-1} A_u \gamma A_u$, and $F_u = \beta^{-1} D(\rho_u\Vert\gamma)$. By Lemma~\ref{lem:gibbstilt},
+\[
+  F_u \le \operatorname{Tr}\!\Big(\rho_u\big(H - \cosh(\tfrac{u}{2}\operatorname{ad}_Z)H\big)\Big)
+         + \frac{1}{\beta Z_u}\operatorname{Tr}\!\left(\gamma e^{-uZ}\log\frac{e^{-uZ}}{Z_u}\right).
+\]
+Since $Z \ge 0$ and $-\log Z_u \le u\operatorname{Tr}(\gamma Z) \le u|V|$ by Jensen's inequality, the entropy term is at most $u|V|/\beta$. For the commutator term, $D$ commutes with $Z$, and exactly as in \cite[(3.8), \S11.2]{MS} (with $|t_{xy}| \le 2t$), there is a constant $u_0(d) > 0$ such that for $0 \le u \le u_0(d)$ each hopping bond touching $V$ contributes an operator of norm $\le C_d t u^2$ that still flips the charge parity at both endpoints. Applying Cauchy--Schwarz at an endpoint in $V$ and Lemma~\ref{lem:localcharge}(1) yields, for $x = F_u / (J|V|)$,
+\[
+  x \le C_d u^2 \sqrt{1 + x} + \frac{u}{\beta J}
+  \implies F_u \le C'_d J|V|\Big(u^2 + \frac{u}{\beta J}\Big).
+\]
+Separating the $M$ cubes of $\mathcal Q$ cuts $A \le 2d M S^{d-1}$ boundary edges, so Lemma~\ref{lem:localcharge}(2) gives
+\[
+  \frac{1}{M}\sum_{Q\in\mathcal Q}\frac{\operatorname{Tr}(\rho_u H_Q) - E_Q}{J S^d}
+  \le \frac{2 F_u}{J|V|} + \frac{2\log 4}{\beta J} + \frac{C_d}{S}
+  \le C''_d\Big(u^2 + \frac{1}{\beta J} + S^{-1}\Big)
+\]
+for $0 \le u \le u_0(d)$. Since $Z$ commutes with $A_u$, $\operatorname{Tr}(\rho_u Z) = -\partial_u\log\operatorname{Tr}(\gamma e^{-uZ})$. Choosing first $\kappa_0$ small (and $T_0$ large so $c/b \le u_0(d)$), then $0 \le u \le c/b$, $r \le c/b^2$, $\varepsilon \le c/b^2$, and $\beta J \ge C_0 b^2$ (since $b \le 16\kappa_0 T^{1/4}$, $\beta J \ge C'_0 T^{1/2}$ already suffices here), Markov's inequality on the nonnegative excesses $\operatorname{Tr}(\rho_u H_Q) - E_Q$ and \eqref{eq:prop34} show that at least $95\%$ of the cubes satisfy \eqref{eq:prop34}, whence $-\partial_u\log\operatorname{Tr}(\gamma e^{-uZ}) \ge 0.0095|V|$. Integrating over $u \in [0, c/b]$ gives $\mathbb P_{\mathrm{spectral}}(Z \le 0.009|V|) \le e^{-c|V|/b}$. The operator-algebraic transfer to cell averages $m_B := |B|^{-1}\sum_{x\in B} m_x$ in \cite[(3.9), (11.6)]{MS} holds for any state $\gamma$ and gives constants $a_0 = 0.08$ and $\theta_0 > 0$ such that
+\begin{equation}\label{eq:seedlen}
+  \mathbb P\Big(\#\{B : |m_B| \ge a_0\} < \theta_0 |V|/b^d\Big)
+  \le e^{-c|V|/b} + e^{-c|V|b^{-d}\log b}.
+\end{equation}
+
+\emph{Part 2: Simultaneous increment concentration.}
+Following the colouring reduction of \cite[\S\S3.4, 11.3]{MS}, assign each specified centre to one of the $k$ enlarged $T$-cubes, take concentric enclosing boxes of side $2 R_{\mathrm{enc}} + 1$ ($R_{\mathrm{enc}} = \lceil(C_* + 10)T\rceil$), and pass to a largest joint colour class (bounded number of colours depending on $d, C_*$) so that the $k' \le k$ enclosing boxes are pairwise disjoint and the $M \ge c m$ retained $S$-cubes are pairwise disjoint. Fix a dyadic scale $j \in [b, S/2]$ and $n$ disjoint parent cubes $P$ of side $2j$ inside these disjoint enclosing boxes, with signed zero-sum child-minus-parent weights $g_x$ ($|g_x| \le C j^{-d}$, $\sum_{x\in P} g_x = 0$, $\sum_{x\in P} g_x^2 \le C j^{-d}$) and $Y = \sum_x g_x \varepsilon_x S_x^3$ (so $|Y| \le C n$). Suppose $n j^{d-2} a^2 \ge C_0 k T^{d-2}\log^2 T$, where $a = \tau/\sqrt{3} = (\log\ell)^{-32}/\sqrt{3}$. Applying Theorem~\ref{thm:thermalsource} at box side $2 R_{\mathrm{enc}} + 1$ (taking $B = 2 R_{\mathrm{enc}} + 1$, $h_x = h g_x$ with $h = c_4 j^{d-2} a$, so $|h_x| \le M_0$ for an absolute $M_0$, and choosing $r_1(T)$ and $\varepsilon_1(T)$ small enough depending on $T$ that $C_{B,M_0} r + C_1 \varepsilon (2 R_{\mathrm{enc}} + 1)^d \le 1$) gives, for every state $\rho$ on $\mathcal F$,
+\begin{equation}\label{eq:seedYsource}
+  \frac{\beta^{-1}D(\rho\Vert\gamma)}{J}
+  \ge h\operatorname{Tr}(\rho Y) - C_d n h^2 j^{2-d} - C_{d,C_*} k T^{d-2}\log^2 T.
+\end{equation}
+Set $u = c_5 j^{d-1} a$, $A = e^{u Y/2}$, $Z_A = \operatorname{Tr}(\gamma e^{uY})$, and $\rho = Z_A^{-1} A\gamma A$, so $\operatorname{Tr}(\rho Y) = \partial_u\log\operatorname{Tr}(\gamma e^{uY})$. Suppose $\mathbb P_{\mathrm{spectral}}(Y \ge n a / 2) > \exp(-u n a / 4)$; then $\log Z_A > u n a / 4 > 0$ and convexity gives $\operatorname{Tr}(\rho Y) > n a / 4$. Meanwhile Lemma~\ref{lem:gibbstilt} gives
+\[
+  \frac{\beta^{-1}D(\rho\Vert\gamma)}{J}
+  \le \frac{1}{J}\operatorname{Tr}\!\Big(\rho\big(H - \cosh(\tfrac{u}{2}\operatorname{ad}_Y)H\big)\Big)
+      + \frac{u \operatorname{Tr}(\rho Y) - \log Z_A}{\beta J}.
+\]
+Each hopping bond touching the union $V_Y$ of the $n$ parents ($|V_Y| = 2^d n j^d$) changes $Y$ by at most $C j^{-d}$, so the even conjugation changes each such hopping term by at most $C_d t u^2 j^{-2d}$ in norm and toggles defect parity at both endpoints; Lemma~\ref{lem:localcharge}(1) on $V_Y$ gives, for $x = \beta^{-1}D(\rho\Vert\gamma)/(J n j^d)$,
+\[
+  x \le C_d (u j^{-d})^2 \sqrt{1 + x} + \frac{C u n}{\beta J n j^d}.
+\]
+Because $u n / (\beta J) = \frac{c_5 j}{a \beta J}\,n j^{d-2} a^2$ and $j/a \le C T^{1/2}(\log T)^{32}$, choosing $\beta_1(T)$ sufficiently large depending on $T$ ensures $u n / (\beta J) \le \frac{1}{100} c_5^2 n j^{d-2} a^2$. Solving for $x$ yields $\beta^{-1}D(\rho\Vert\gamma)/J \le C'_d c_5^2 n j^{d-2} a^2$. Comparing with \eqref{eq:seedYsource} (where $h\operatorname{Tr}(\rho Y) > \frac{c_4}{4} n j^{d-2} a^2$) produces a contradiction after choosing first $c_4$ small, then $C_0$ large, and finally $c_5$ small (all independent of $T$, $\beta$, $r$, and $L$). Thus $\mathbb P_{\mathrm{spectral}}(Y \ge n a / 2) \le \exp(-c n j^{d-1} a^2)$. By $\mathrm{U}(1)$ spin-rotation invariance of $\gamma$ about axis~$3$, the marginal law of the third components of the measurements is diagonal in the occupation and $S_x^3$-eigenbasis, so the conditional Hoeffding transfer to $\sum_x g_x m_x^3$ holds for $\gamma$ and gives $\exp(-c n j^d a^2)$, establishing $\mathbb P(\sum_x g_x m_x^3 \ge n a) \le 2\exp(-c n j^{d-1} a^2)$.
+
+\emph{Part 3: Assembly.}
+With Part~1 and Part~2 in hand, the dyadic telescoping across $j = b, 2b, \dots, S/2$ and local smoothing argument of \cite[\S\S3.4, 11.3]{MS} are purely deterministic consequences of \eqref{eq:seedlen} and the increment bound, yielding \eqref{eq:thermalseed}.
+\end{proof}
+
+
+\section{Signed spin currents at positive temperature}\label{sec:thermalcurrents}
+
+This section proves the current estimate used in Section~\ref{sec:thermalangles}. In \cite[Theorem~4.1, Theorem~19.1]{MS} the corresponding bound is stated for unit vectors (and density matrices) of the half-filled space, with the excess energy $\langle\psi,G_U\psi\rangle$ on the right. That form cannot be used at positive temperature: for the Gibbs state the excess energy is extensive in the volume, while the relative entropy that replaces it vanishes. We replace the ground-state operator-norm interpolation of \cite{MS} by a normalized trace bound around the imaginary-time circle of length $\beta$, and then apply Gibbs duality. The line-by-line verification that all local estimates of \cite[\S\S4.3--4.4, 5, 12, 19]{MS} transfer to this normalized trace functional on full Fock space is recorded in Appendix~\ref{app:transfer}.
+
+\subsection{Setting}\label{ssec:currents-setting}
+
+Let $\Lambda$ be an even periodic box in $\mathbb Z^d$, $d\ge3$, with real nearest-neighbour hoppings $t_{xy}\in[t(1-\varepsilon_d),t(1+\varepsilon_d)]$, $0\le\varepsilon_d\le1/20$, so that the hopping graph is bipartite. Let $\mathcal F$ be the full fermionic Fock space over $\Lambda$, and
+\[
+ H_c=t\mathsf T+UD,\qquad D=\tfrac12\sum_i(n_i-1)^2,\qquad
+ \gamma=e^{-\beta H_c}/Z_\beta,\qquad Z_\beta={\rm Tr}_{\mathcal F}\,e^{-\beta H_c},
+\]
+with $\mathsf T$ the weighted hopping operator of Section~\ref{sec:intro}. For a state $\rho$ on $\mathcal F$ put $F=\beta^{-1}D(\rho\Vert\gamma)$. As in \cite{MS} write $r=t/U$, $J=t^2/U$, $L_1=\log R$, $L_2=\log L_1$, and let $E_U$ be the ground energy of the half-filled problem. We write $\log(1/r)$ for the quantity denoted $\rho$ in \cite{MS}, since $\rho$ here always denotes a state.
+
+We use the matrix picture of \cite[\S4.1]{MS} without change. After the particle-hole transformation $c_{i\downarrow}\mapsto\varepsilon_i c^\dagger_{i\downarrow}$ of the down spins, which preserves every real bipartite hopping, $\mathcal F$ becomes a space $\mathcal M$ of matrices over the one-leg spinless Fock space with the Hilbert--Schmidt inner product. Let $K$ be the real symmetric one-leg version of $\mathsf T$ (so $t\mathsf T$ acts by $L_{tK}+R_{tK}$), and write $n_i^{\mathrm{s}}$ for the one-leg spinless occupation number at site $i$. The centred generator is
+\[
+ G=H_c-E_U=L_{tK}+R_{tK}-E_UI+\tfrac U2\sum_i(I-P_i)
+\]
+as in \cite[(4.4)]{MS}. Here $P_iX=n_i^{\mathrm{s}}Xn_i^{\mathrm{s}}+(1-n_i^{\mathrm{s}})X(1-n_i^{\mathrm{s}})$, and the two summands are the physical projections $P_{i,\pm}$ onto single occupation with spin up or down at $i$. The trace of an operator on $\mathcal F$ equals the trace of the corresponding superoperator on $\mathcal M$; we write ${\rm Tr}_{\mathcal M}$ for it. Put
+\[
+ \mathcal Z_\beta={\rm Tr}_{\mathcal M}\,e^{-\beta G}=e^{\beta E_U}Z_\beta .
+\]
+The insertion norm $\|\cdot\|_{\rm ins}$ is that of \cite[\S4.1]{MS}. Its unit ball is the closed absolutely convex hull of the maps $X\mapsto\sum_kA_kXB_k^\dagger$ whose two diagonal maps $X\mapsto\sum_kA_kXA_k^\dagger$ and $X\mapsto\sum_kB_kXB_k^\dagger$ have Hilbert--Schmidt operator norm at most one. Jordan--Wigner parity factors of odd insertions are absorbed into the left factors, as in \cite[\S4.1]{MS}.
+
+\subsection{The thermal interpolation}\label{ssec:currents-interp}
+
+Fix the time $\tau_0$ of \cite[Theorem~4.1]{MS}, that is $\tau_0=s/U$ with $s=L_1^{-1/3}$ if $\log(1/r)\le L_2^3$, and $\tau_0=s/J$ with $s=\exp(-L_2^2)$ otherwise. Let
+\[
+ n=\lceil\beta/\tau_0\rceil,\qquad \tau=\beta/n .
+\]
+If $\beta\ge\tau_0$ then $\tau\in[\tau_0/2,\tau_0]$. Taking $r_0\le 1$, we have $\tau_0\le J^{-1}$ in both coupling regimes, so $n\ge\beta J$. We assume $\beta J\ge14$, so that $n\ge14$.
+
+\paragraph{Records on the circle.} Let $\mathbb T_\beta=\mathbb R/\beta\mathbb Z$, divided into the $n$ cells $[(j-1)\tau,j\tau)$, $j\in\mathbb Z/n\mathbb Z$. At each site take an independent Poisson process of rings of rate $U/2$ on $\mathbb T_\beta$, with branches $\pm$ and counting measure on branches, normalized as in \cite[\S4.1]{MS}. Write $\nu_\beta$ for the resulting measure on records $\eta$. For an arc of length $u$ the record integral of the ordered transfers is $e^{-uG}$, by \cite[(4.5)]{MS}, and records on disjoint arcs are independent. Hence
+\begin{equation}\label{eq:circle-trace}
+ \int{\rm Tr}_{\mathcal M}\,R^\circ_\eta\,d\nu_\beta(\eta)=\mathcal Z_\beta ,
+\end{equation}
+where $R^\circ_\eta$ is the ordered transfer once around the circle, cut at any time. Cyclicity of the trace on $\mathcal M$ makes the cut point irrelevant. Since this is the ordinary trace of operators on $\mathcal F$, moving an odd operator across the cut produces no sign.
+
+\paragraph{Tested traces.} Let $Q_e = iT_e$ and $Q = \sum_e Q_e$ be a finite family of $M$ label operators satisfying the hypotheses of \cite[Theorem~4.1, \S12]{MS} or \cite[Theorem~19.1]{MS} on $\Lambda$. For each label $e$ and every cell $j\in\mathbb Z/n\mathbb Z$ let $\varphi_{ej}$ be the record function of \cite[\S\S4.2, 4.4, 5]{MS} (or of \cite[\S19]{MS} for the labels of Theorem~\ref{thm:thermal-current} below). It depends on the rings near $e$ in the cells $j-1,j,j+1$, and $\sup|\varphi_{ej}|\le W=R^{o(1)}$. Put $\Phi=\sum_e\sum_{j\in\mathbb Z/n\mathbb Z}\varphi_{ej}$. There are no end cells. For $0\le\lambda\le1$ replace the generator between rings by $-(L_{tK}+R_{tK}-E_UI)+\lambda hQ/\tau$, and let $R^\circ_{\lambda,\eta;\mathsf Z}$ be the ordered transfer around the circle with the additional deterministic insertions $\mathsf Z$ of \cite[\S4.2]{MS}. With $c(\mathsf Y,\mathsf Z)$, $a(\lambda)=h+\lambda hW_1$ and exposed coordinates $\eta_{\mathsf Y}$ as in \cite[(4.7)]{MS}, define
+\begin{align}\label{eq:thermal-test}
+ B^\circ_\lambda(\mathsf Y,\mathsf Z,f)
+ &= \int f(\eta_{\mathsf Y})\,e^{i(1-\lambda)h\Phi(\eta)}\,
+    {\rm Tr}_{\mathcal M}R^\circ_{\lambda,\eta;\mathsf Z}\,d\nu_\beta(\eta), \nonumber \\
+ \mathcal N_\beta(\lambda)
+ &= \sup_{\mathsf Y,\mathsf Z,f}\,
+    e^{-a(\lambda)c(\mathsf Y,\mathsf Z)}\,
+    \frac{|B^\circ_\lambda(\mathsf Y,\mathsf Z,f)|}{\mathcal Z_\beta}.
+\end{align}
+The supremum runs over the same tests as in \cite[(4.7)]{MS}: complex $f$ with $|f|\le1$, and finite lists $\mathsf Z$ of insertions of cost at most one with definite parity and declared supports. The neighbourhood of a pair $(e,j)$ consists of a polylogarithmic ball about the centre of $e$ times the cells $j-6,\dots,j+6$. Because $n\ge14$ these thirteen cells form a proper arc of the circle $\mathbb T_\beta$ admitting an exterior cut. Good and bad pairs are defined as in \cite[\S4.2]{MS}.
+
+\begin{lemma}[Normalized trace bound]\label{lem:trace-block}
+Let $w$ be a function of the record with $|w|\le1$, and let $\mathsf Z$ be a finite list of insertions of cost at most one at prescribed times. Then
+\[
+ \Bigl|\int w(\eta)\,{\rm Tr}_{\mathcal M}R^\circ_{0,\eta;\mathsf Z}\,d\nu_\beta(\eta)\Bigr|\le\mathcal Z_\beta .
+\]
+In particular $\mathcal N_\beta(0)\le1$.
+\end{lemma}
+
+\begin{proof}
+The integral is multilinear in the insertions. Write each insertion as a limit of absolutely convex combinations $\sum_m c_m\Psi_m$, $\sum_m|c_m|\le1$, of admissible maps $\Psi_m$. Expanding by multilinearity before taking absolute values, and using the triangle inequality and continuity, it suffices to treat insertions $z(X)=\sum_kA^z_kXB^{z\dagger}_k$ whose two diagonal maps $\Delta^A_z(X)=\sum_kA_k^zXA_k^{z\dagger}$ and $\Delta^B_z(X)=\sum_kB^z_kXB^{z\dagger}_k$ have norm at most one. Insertions at a common time are composed into one map of the same kind.
+
+Fix a record $\eta$ and a multi-index $\mathbf k=(k_z)_{z\in\mathsf Z}$. Between rings the unperturbed transfer is $X\mapsto VXV^\dagger$ with $V=e^{-u(tK-E_U/2)}$. A ring of branch $+$ inserts $X\mapsto n_i^{\mathrm{s}}Xn_i^{\mathrm{s}}$, and a ring of branch $-$ inserts $X\mapsto(1-n_i^{\mathrm{s}})X(1-n_i^{\mathrm{s}})$. Thus the ordered transfer has the form $X\mapsto\mathcal A_{\eta,\mathbf k}X\mathcal B_{\eta,\mathbf k}^\dagger$. Here $\mathcal A_{\eta,\mathbf k}$ is the ordered product of the one-leg operators $V$, the ring projections, and the $A^z_{k_z}$; $\mathcal B_{\eta,\mathbf k}$ is the same product with $B^z_{k_z}$ in place of $A^z_{k_z}$. For one-leg operators $A,B$ one has ${\rm Tr}_{\mathcal M}(X\mapsto AXB^\dagger)={\rm Tr}\,A\cdot\overline{{\rm Tr}\,B}$, since $\sum_{u,v}\langle u|A|u\rangle\langle v|B^\dagger|v\rangle={\rm Tr}A\,{\rm Tr}B^\dagger$. The Cauchy--Schwarz inequality in $L^2(\nu_\beta\otimes{\rm counting})$ and $|w|\le1$ give
+\[
+ \Bigl|\int w\sum_{\mathbf k}{\rm Tr}\mathcal A_{\eta,\mathbf k}\,\overline{{\rm Tr}\mathcal B_{\eta,\mathbf k}}\,d\nu_\beta\Bigr|
+ \le\Bigl(\int\sum_{\mathbf k}|{\rm Tr}\mathcal A_{\eta,\mathbf k}|^2d\nu_\beta\Bigr)^{1/2}
+ \Bigl(\int\sum_{\mathbf k}|{\rm Tr}\mathcal B_{\eta,\mathbf k}|^2d\nu_\beta\Bigr)^{1/2}.
+\]
+Now $|{\rm Tr}\mathcal A_{\eta,\mathbf k}|^2$ is the trace on $\mathcal M$ of $X\mapsto\mathcal A_{\eta,\mathbf k}X\mathcal A_{\eta,\mathbf k}^\dagger$. Summing over $\mathbf k$ replaces each insertion by its diagonal map $\Delta^A_z$, and integrating over the record reassembles the transfers between consecutive insertion times $\theta_1<\dots<\theta_m$ into $e^{-u_lG}$, with $u_l$ the gaps around the circle and $\sum_lu_l=\beta$. By the H\"older inequality for Schatten norms on the Hilbert space $\mathcal M$, with exponents $\beta/u_l$,
+\[
+ \int\sum_{\mathbf k}|{\rm Tr}\mathcal A_{\eta,\mathbf k}|^2d\nu_\beta
+ ={\rm Tr}_{\mathcal M}\Bigl(\prod_l e^{-u_lG}\Delta^A_{z_l}\Bigr)
+ \le\prod_l\|e^{-u_lG}\|_{\beta/u_l}\,\|\Delta^A_{z_l}\|_{2\to2}
+ \le\prod_l\mathcal Z_\beta^{u_l/\beta}=\mathcal Z_\beta .
+\]
+Here $\|e^{-uG}\|_p=({\rm Tr}_{\mathcal M}e^{-puG})^{1/p}$ because $G$ is self-adjoint. The same bound holds for $\mathcal B$. In particular, with no insertions the unweighted integral equals $\mathcal Z_\beta$ by \eqref{eq:circle-trace}, and every weight of modulus at most one gives at most $\mathcal Z_\beta$. At $\lambda=0$ the weight $f e^{ih\Phi}$ has modulus at most one, so $\mathcal N_\beta(0)\le1$.
+\end{proof}
+
+At $\lambda=1$ take $\mathsf Y=\mathsf Z=\varnothing$ and $f=1$. Integrating the records, with the source included in the generator between rings, gives
+\begin{equation}\label{eq:thermal-endpoint}
+ \mathcal N_\beta(1)\ge\frac{{\rm Tr}_{\mathcal M}\exp\bigl(-\beta(G-hQ/\tau)\bigr)}{\mathcal Z_\beta}
+ =\frac{{\rm Tr}_{\mathcal F}\exp\bigl(-\beta(H_c-hQ/\tau)\bigr)}{Z_\beta}.
+\end{equation}
+
+\subsection{Transfer of the local estimates}\label{ssec:currents-transfer}
+
+\begin{lemma}[Local replacement on the circle]\label{lem:circle-replacement}
+For every good pair $(e,j)$, $j\in\mathbb Z/n\mathbb Z$, and every test $(\mathsf Y,\mathsf Z,f)$ for which $(e,j)$ is good,
+\begin{equation}\label{eq:circle-replacement}
+ e^{-a(\lambda)c(\mathsf Y,\mathsf Z)}\,\frac1{\mathcal Z_\beta}
+ \Bigl|\frac1\tau\int_{\textup{cell }j}B^\circ_\lambda[T_e(\theta)]\,d\theta-B^\circ_\lambda[\varphi_{ej}]\Bigr|
+ \le\bigl(R^{-A-1}+hR^{o(1)}\bigr)\mathcal N_\beta(\lambda).
+\end{equation}
+The same holds with the labels and record functions of \cite[\S19]{MS}, with the bound of \cite[(19.4)]{MS} on the right.
+\end{lemma}
+
+\begin{proof}
+The proof of \cite[(4.9)]{MS} in \cite[\S\S4.3--4.4, 5]{MS}, and of \cite[(19.4)]{MS} in \cite[\S19, Steps~3--6]{MS}, applies verbatim with $\|\cdot\|_{2\to2}$ replaced by $|\cdot|/\mathcal Z_\beta$ and $F(\lambda)$ by $\mathcal N_\beta(\lambda)$. That proof uses only the following operations on tests, and each holds for the functional \eqref{eq:thermal-test}.
+\begin{enumerate}
+\item \emph{Linearity.} Each step rewrites the integrand near $(e,j)$ as a finite or absolutely convergent combination of integrands of other tests, and bounds the result by the triangle inequality. No step splits the evolution at times outside the neighbourhood, or bounds a product of transfers by a product of norms. As remarked after \cite[(4.9)]{MS}, the estimate is applied inside the full evolution.
+\item \emph{Exposure rule} \cite[\S4.2]{MS}. An enlarged test is admissible in the supremum \eqref{eq:thermal-test}, so exposing $d_1$ further site-cell pairs and adding insertions of declared size $d_2$ costs at most $e^{a(d_1+d_2)}\mathcal N_\beta(\lambda)$, times the insertion norms and the supremum of the added weight.
+\item \emph{Omitting nearby phases} and \emph{averaging over rings} \cite[\S4.3]{MS}. These use $|1-e^{iu}|\le|u|$ inside the record integral and the Poisson (Mecke) insertion identity, including its factorial form and the bound \cite[(4.11)]{MS}. Rings on $\mathbb T_\beta$ form a Poisson process, so these identities hold on the circle.
+\item \emph{Moving deterministic insertions} \cite[(4.12)]{MS}. Cut the circle at a time outside the neighbourhood of $(e,j)$. Because $n\ge14$ the neighbourhood is a single arc. The derivative of the two exponentials adjacent to the moved insertion is then the same as in \cite{MS}, with the same sign conventions for disjoint odd insertions. To use \cite[Lemma~5.3]{MS}, we measure the dimensionless time $v$ forward from the earlier endpoint of the clean interval, with the insertion at $t_0+v/U$ (this corrects a prose wording slip ``into the past'' in \cite[Lemma~5.3]{MS} and matches its displayed damping kernel). Then \cite[(4.12)]{MS} gives $W'(v)=-W(v)/2+{}$couplings${}+{}$error, with kernel $e^{-(u-v)/2}$ and boundary term $e^{-u/2}$ as stated there. For the adjoint, time runs backward from the later endpoint.
+\item \emph{Time extrapolation} \cite[(4.13)]{MS}. This is a finite combination with the Chebyshev weights, applied to actual transfers.
+\item \emph{Removal of defect factors} \cite[Lemma~5.3]{MS}. Here $W_A(v)$ is itself a transfer, obtained by moving the factor $U_-A_{iv}$ by distance $v$. The equation $W_A'=-\tfrac12W_A+\sum W(U_-C_{Zjw},U_-A_{jw})+N$ is a linear identity among transfers, obtained from rule~4. Its integration against the kernel and the depth-$q$ recursion are linear, and each resulting term is bounded through the supremum, with costs $(Cr)^j$, $e^{-u/2}$ and polylogarithmic exposures. The trace is linear and commutes with the record integral, so \cite[(5.12)]{MS} holds with $\mathcal N_\beta(\lambda)$ in place of $F(\lambda)$.
+\end{enumerate}
+The cell length is $\tau\in[\tau_0/2,\tau_0]$ rather than $\tau_0$. In \cite[\S\S4.4, 5, 19]{MS} the cell length enters only through the dimensionless unit $s$, in the placement of slots in $(0,1/3)$, the clock means, and the weights of differentiated letters. Replacing $s$ by $s\tau/\tau_0\in[s/2,s]$ leaves the Chebyshev interpolation weights on $[\omega_0,1]$ unchanged and changes each differentiated letter by at most a factor $2$. There are $O(b+q+1)$ differentiated letters, however many ordinary letters occur, so their combined change is $e^{O(b+q+1)}=R^{o(1)}$, absorbed in the constants of \cite[(5.12), \S19 Steps~3--6]{MS}. For the ordinary clock slots on the time scale $s/U$, the clock means change by a factor in $[1/2,1]$, so the updated clipping and factorial-moment bounds of \cite[\S19, Step~4]{MS} preserve all powers of $L_1$. On the time scale $s/J$ (\cite[\S19, Step~6]{MS}) the buffers between selected pulses have length at least $c\,s\omega_0/(2Pr^2)$ in units of $1/U$. By \cite[(5.13)]{MS} this still exceeds every fixed power of $L_1$ plus every fixed multiple of $\log(1/r)$, and the factor $P(1+U\tau)$ only decreases when $\tau$ decreases. So the charge-defect estimate there still gives $O(R^{-A-4})$.
+\end{proof}
+
+\begin{proposition}[Thermal pressure bound]\label{prop:pressure}
+Under the hypotheses of \cite[Theorem~4.1, \S12]{MS} on $\Lambda$, or of \cite[Theorem~19.1]{MS} with $\Lambda$ in place of the square torus, there are $R_0<\infty$, $r_0>0$ and $W_*(R)=R^{o(1)}$, depending only on $d$, $C_0$, $W_0$ and $A$ (uniformly for $0\le\varepsilon_d\le1/20$), such that for $R\ge R_0$, $0<r\le r_0$, $\beta J\ge14$ and every $h$ in the range of the respective theorem,
+\[
+ \log\frac{{\rm Tr}_{\mathcal F}\exp\bigl(-\beta(H_c-hQ/\tau)\bigr)}{Z_\beta}
+ \le\frac\beta\tau\,M\bigl(hR^{-A-1}+h^2W_*(R)\bigr).
+\]
+The constants do not depend on $\beta$, on the volume, or on the number and positions of the labels.
+\end{proposition}
+
+\begin{proof}
+Differentiate $B^\circ_\lambda$ in $\lambda$ as in the proof of \cite[Theorem~4.1]{MS}. Duhamel's formula inserts $h/\tau$ times $Q=i\sum_eT_e$ at a time integrated over $\mathbb T_\beta$, and the phase contributes $-ih\Phi$. Grouping by label and cell,
+\[
+ \frac{d}{d\lambda}B^\circ_\lambda
+ =ih\sum_e\sum_{j\in\mathbb Z/n\mathbb Z}\Bigl(\frac1\tau\int_{\text{cell }j}B^\circ_\lambda[T_e(\theta)]\,d\theta-B^\circ_\lambda[\varphi_{ej}]\Bigr).
+\]
+Unlike in \cite{MS}, there are no boundary cells. The good pairs are at most $nM$, and by Lemma~\ref{lem:circle-replacement} each contributes at most $h(R^{-A-1}+hR^{o(1)})\mathcal N_\beta(\lambda)$. The bad pairs are at most $CL_1^Cc(\mathsf Y,\mathsf Z)$, and each contributes at most $hR^{o(1)}\mathcal N_\beta(\lambda)$ by \cite[(4.6)]{MS} and the exposure rule. As in \cite{MS}, choose $W_1=R^{o(1)}$ larger than the resulting coefficient, so that the derivative $-hW_1c\,e^{-a(\lambda)c}$ of the penalty compensates the bad pairs at every test that nearly attains the supremum.
+
+At fixed volume and fixed $n$, $\mathcal N_\beta$ is Lipschitz and strictly positive on $[0,1]$. Expanding the source by the time-ordered series bounds the first two $\lambda$-derivatives of every test uniformly, by $\exp(nh\sum_e\|Q_e\|_{\rm ins})$ times constants. Exposing all $n|\Lambda|$ site-cell pairs and choosing $f$ to cancel the phase gives $\mathcal N_\beta(\lambda)\ge e^{-a\,n|\Lambda|}{\rm Tr}_{\mathcal M}e^{-\beta(G-\lambda hQ/\tau)}/\mathcal Z_\beta>0$. Since $a\ge h>0$, only tests with bounded $c(\mathsf Y,\mathsf Z)$ come near the supremum. The argument of \cite[proof of (4.10)]{MS} then gives the upper right Dini derivative bound
+\[
+ D^+\mathcal N_\beta(\lambda)\le nM\bigl(hR^{-A-1}+h^2R^{o(1)}\bigr)\mathcal N_\beta(\lambda).
+\]
+Integrating over $[0,1]$, and using Lemma~\ref{lem:trace-block} and \eqref{eq:thermal-endpoint} with $n=\beta/\tau$, proves the claim.
+\end{proof}
+
+\begin{theorem}[Thermal current bound]\label{thm:thermal-current-basic}
+Under the hypotheses of Proposition~\ref{prop:pressure}, every state $\rho$ on $\mathcal F$ satisfies
+\[
+ h\,|{\rm Tr}(\rho Q)|\le\tau F+M\bigl(h^2W_*(R)+hR^{-A}\bigr),\qquad F=\beta^{-1}D(\rho\Vert\gamma).
+\]
+\end{theorem}
+
+\begin{proof}
+For self-adjoint $X$ on $\mathcal F$, the Gibbs variational principle gives
+\[
+ \log{\rm Tr}\,e^{-\beta(H_c-X)}\ge\beta\,{\rm Tr}\,\rho(X-H_c)+S(\rho)
+ =\beta\,{\rm Tr}\,\rho X-D(\rho\Vert\gamma)+\log Z_\beta .
+\]
+Take $X=hQ/\tau$, apply Proposition~\ref{prop:pressure}, and multiply by $\tau/\beta$. This gives $h\,{\rm Tr}(\rho Q)\le M(hR^{-A-1}+h^2W_*)+\tau F$. The hypotheses allow $T_e$ to be replaced by $-T_e$, which gives the same bound for $-Q$.
+\end{proof}
+
+We stress that the global operator inequality of \cite[(4.3)]{MS} is never used. Its half-filled restriction appears in \cite{MS} only after the spectral estimate, and in \cite[\S19, Step~2]{MS}. Nothing here uses it.
+
+\subsection{The thermal short-current estimate}\label{ssec:currents-main}
+
+Theorem~\ref{thm:thermal-current-basic} gives the general Gibbs-duality current bound for operator sums $Q$; specializing it to the quantized short-exchange symbols of \cite[Corollary~19.2]{MS} yields Theorem~\ref{thm:thermal-current} below, which is the form invoked in Section~\ref{sec:thermalangles}.
+
+\begin{theorem}[Thermal form of {\cite[Corollary~19.2]{MS}}]\label{thm:thermal-current}
+Let $d\ge3$. Suppose the symbols $D_e$ of the labels $e\in I$ satisfy the hypotheses of \cite[Corollary~19.2]{MS}, with sites on the even periodic torus $\Lambda=(\mathbb Z/L\mathbb Z)^d$:
+\begin{itemize}
+\item superpositions of real or imaginary parts of $\mathbf d\cdot(m_x\times m_y)\exp(i\sum_i\alpha_i\,\mathbf d\cdot m_i)$, with a common random unit spin axis $\mathbf d \in S^2$ (defined on a single probability space for each of finitely many families of labels);
+\item $\sum_i|\alpha_i|\le C\xi$ and $\max_i|\alpha_i|\le C\xi/b^2$;
+\item periodic torus distances $|x-y|_\infty\le Cb$, with all sites within $CL_1^C$ of the centre of the label;
+\item multiplicity at most $C_0L_1^{C_0}$, and conditional coefficient mass $R^{o(1)}$ uniformly across labels given $\mathbf d$.
+\end{itemize}
+Here $b=\lfloor L_1^{.98}\rfloor_2$ (a harmless fixed-factor dyadic rounding of $L_1^{.98}$ in \cite[\S19]{MS}) and $\xi=L_1^{1.08}$. Then there are $R_0$, $r_0\le 1$ such that for $R\ge R_0$, $0<r\le r_0$, $\beta J\ge14$, $R^{-2}\le h\le R^{-0.04}$, every subfamily $I$, and every state $\rho$ on $\mathcal F$,
+\begin{equation}\label{eq:thermal-current}
+ \Bigl|{\rm Tr}\Bigl(\rho\sum_{e\in I}\widehat D_e\Bigr)\Bigr|
+ \le R^{o(1)}\Bigl(\frac F{Jh}+h|I|\Bigr),\qquad F=\beta^{-1}D(\rho\Vert\gamma).
+\end{equation}
+In particular this holds at $h=R^{-1.03}$, as used in Section~\ref{sec:thermalangles}.
+\end{theorem}
+
+\begin{proof}
+Conditionally on the axis $\mathbf d$, the proof of \cite[Corollary~19.2]{MS} gives the operator identity $\sum_{e\in I}\widehat D_e=i\sum_{e\in I}T_e$, with $T_e$ as in \cite[Theorem~19.1]{MS} in the axis $\mathbf d$, no special factors, and $W_0=R^{o(1)}$. This identity does not involve the state. Apply Theorem~\ref{thm:thermal-current-basic} with the labels of \cite[Theorem~19.1]{MS}. Then use $\tau\le\tau_0\le J^{-1}$, divide by $h$, and use $R^{-A}\le hR^{-1}$ for $A>3$ and $h\ge R^{-2}$. Integrating over $\mathbf d$ with the uniform conditional mass bound, and summing over the finitely many families, gives \eqref{eq:thermal-current}.
+\end{proof}
+
+\subsection{Dimension, hopping pattern and particle number}\label{ssec:currents-audit}
+
+We record why \cite[\S\S4--5, 12.1, 19, 24.5]{MS} apply to our setting.
+
+\paragraph{Dimension.} \cite[\S19]{MS} is written on the square torus. Its Step~2 framework (matrix representation, records, insertion norm, interpolation) is stated there not to depend on the dimension. Its local constructions use the lattice only through the degree $2d$, the volume growth of balls, and the factor $d$ in the length $O(b)$ of hopping paths between the two spin insertions, as in \cite[\S12.1]{MS} for $d\ge4$. Ball counts stay polylogarithmic; in the path bounds, fixed factors per step cost $\exp(O_d(b)) = R^{o(1)}$, and in the short-time regime $b\log(1/r) = o(\log R)$ still holds as in \cite[\S12.1]{MS}.
+
+\paragraph{Hopping pattern.} For $t_{xy}/t\in[1-\varepsilon_d,1+\varepsilon_d]$ with $0\le\varepsilon_d\le1/20$, the local adjustments of \cite[\S24.5]{MS} extend identically to \cite[\S12]{MS} and \cite[\S19, Steps~3--6]{MS} (collected in Proposition~\ref{prop:nonunif-higher-d}): each bond carries its local ratio $r_{ij}=t_{ij}/U$ in \cite[(4.15)]{MS}, the hopping norm factor $(1+\varepsilon_d)$ enters \cite[(4.18)]{MS} and \cite[Lemma~5.2]{MS}, and each dressed exchange carries weight $8w_{ij}\ge8(1-\varepsilon_d)^2$. Thus each inverse ratio incurs an additional relative factor at most $(1-\varepsilon_d)^{-1}$ per path edge and each dressed exchange at most $(1-\varepsilon_d)^{-2}$ per primitive across all $O_d(b+q+1)$ special and differentiated slots, contributing at most $\exp(O_d(b+q+1))=R^{o(1)}$ uniformly for $0\le\varepsilon_d\le1/20$. The particle-hole transformation of the down spins preserves every real bipartite hopping.
+
+\paragraph{Particle number.} The argument works on all of $\mathcal F$, as follows.
+\begin{enumerate}
+\item The record representation \cite[(4.5)]{MS} and the block bound hold on all of $\mathcal M$. Lemma~\ref{lem:trace-block} uses only self-adjointness of $G$. In fact $G\ge0$ on $\mathcal M$ \cite[Lemma~4.2]{MS}.
+\item In \cite[\S5.1]{MS} the averaging map $\mathbb E$ and the inverse $L$ of ${\rm ad}_D$ act on number-preserving operators. Their $D$-charge changes are integers in every particle-number sector, because the number of holes minus the number of doubly occupied sites is fixed by the total particle number.
+\item The odd partial isometries of \cite[\S5.2]{MS} satisfy $[D,A]=-A/2$, and they lie outside the domain where $L$ is used.
+\item The compression onto singles in \cite[\S5.3]{MS} uses two clean time intervals in one local support. It does not refer to the global particle number.
+\item The input and output restriction to half-filled vectors in the current inequality of \cite{MS} occurs after the full-space spectral estimate, and in the corresponding place of \cite[\S19, Step~2]{MS}; we replace that conclusion by Proposition~\ref{prop:pressure}. The half-filled identification of the energy shift $E_U$ in \cite[Lemma~4.2]{MS} is unnecessary for our normalized trace argument, where any scalar shift cancels.
+\end{enumerate}
+Hence Proposition~\ref{prop:pressure} and Theorems~\ref{thm:thermal-current-basic}--\ref{thm:thermal-current} hold for the grand-canonical Gibbs state on $\mathcal F$. We make no claim for the restriction to a single particle-number sector. A ratio of sums of sector traces does not bound the individual sector ratios, and the Cauchy--Schwarz step of Lemma~\ref{lem:trace-block} would take a rectangular sector of $\mathcal M$ to two square sectors, which are different physical sectors.
+
+\section{Angular fluctuations at positive temperature}\label{sec:thermalangles}
+
+The difficulty at positive temperature is in the last step from large
+boxes to arbitrary lengths. Rotating spins across a box of width $R$
+can have energy of order $JR^{d-2}$. We will work below this power.
+In three dimensions the resulting probability bound is too weak for
+a union bound down to the length of a realizable spin exchange.
+We use the planar arrays of \cite[Lemma~20.1]{MS} in a horizontal
+plane through each point of the $d$-dimensional box. This allows a
+small fraction of bad inputs in a local array. A single tilt penalizes
+failure of that relaxed requirement. The regularity tests themselves
+still use ordinary stereographic coordinates.
+
+\subsection{Scales and induction}
+
+We use the product measurement and the notation of
+\cite[\S\S3.1, 8, 9.2, 15]{MS}. Distances use the maximum norm,
+with periodic data lifted to $\mathbb R^d$. Write $m_i$ for the recorded
+vectors, $|m_i|=3/2$, and $u_s(x)$ for their average with the
+normalized lattice weights proportional to $\varphi((i-x)/s)$.
+The smooth probability kernel $\varphi$ is supported in the unit
+cube and positive inside. Write $W_{t,y}(x)=t^{-d}\varphi((x-y)/t)$.
+Here $t$ in a kernel is a length. Set
+\[
+ \ell_1=\log R,\quad
+ b=b(R)=\lfloor\ell_1^{.98}\rfloor_2,\quad
+ B=B(R)=\lfloor\ell_1^{1.68}\rfloor_2,\quad
+ \tau_R=(\log R)^{-4},\qquad \kappa=d-2.20 ,
+\]
+where the subscript $2$ denotes dyadic floor. For spatial counts put
+\[
+ (\alpha,\lambda)=
+ \begin{cases}
+ (1.03,1.06)& d=3,\\
+ (d-2+1/(20d),d-2+1/(10d))& d\ge4 .
+ \end{cases}
+\]
+Thus $\kappa<\alpha<\lambda$, and $.6\lambda<\kappa$.
+
+For clarity we specify the regularity condition used here. Put
+$c_0=.07$, $\delta=c_0/2000$. For a direction $a$ in a fixed
+$\eta/10$-net of the sphere let $g_a$ be twice the extended chart
+in \cite[(20.1)]{MS}. Its scale near the centre agrees with that of
+\S8 there. Write
+\[
+ V_s^a(t,y)=\int W_{t,y}(x)g_a(u_s(x))\,dx,\qquad
+ I_R(z)=\{(t,y): R/2\le t\le R,\ |y-z|_\infty\le20R\}.
+\]
+Take $\theta\in(1-c_0/3,1)$, $\sigma_j=\sigma_0\theta^j$,
+$m^{\rm min}_j=c_0-C_2\sum_{i=0}^j\sigma_i^2\ge .065$.
+An $R$-cube of centre $z$ is regular at index $j$ when the vectors
+$u_t(y)$ on $I_R(z)$ have length at least $m^{\rm min}_j$, their
+directions have diameter at most $C_1\sigma_j<.01$, and, for every
+chart with centre within $\eta$ of one of these directions,
+\begin{equation}\label{eq:angreg}
+ \sup_{I_R}|g_a(u_t(y))-V_b^a(t,y)|\le\sigma_j,\quad
+ {\rm diam}_{I_R}V_b^a\le\tau_R,\quad
+ \sup_{I_R}|V_b^a-V_{b/2}^a|\le\tau_R .
+\end{equation}
+Use the constants from the contraction argument in
+\cite[\S8.2]{MS}, taking $\eta$ and then $\sigma_0$ sufficiently
+small for the cap margins below.
+
+Our aim is to bound the probability that $k$ disjoint prescribed
+$R$-cubes all fail by
+\begin{equation}\label{eq:anggoal}
+                   \exp(-kR^\kappa).
+\end{equation}
+All regular scales here are dyadic and $R\le L$.
+Take a large fixed dyadic $S$, then finite dyadic $B_*>S$ with
+$b(B_*)/2\ge S$. Use Theorem~\ref{thm:thermalseed} for the finitely
+many dyadic $T\in[S,B_*]$, with enlargement constant $3000$
+and count multiplier one. At each such $T$, start with $k_0$
+prescribed disjoint $T$-cubes. As in \cite[\S8.4]{MS}, induct
+upwards from $(\log T)^{.95}$ to $T$, requiring the bound only for
+families of size $k\ge k_0(T/R)^\alpha$ with centres within
+$1000(T-R)$ of the initial centres. Through $\sqrt T$ use the
+seed condition and its stronger tail. In this condition the
+vectors $u_t(y)$ with $R/4\le t\le R$, $|y-z|_\infty\le30R$ have
+length at least $c_0$ and diameter at most $(\log R)^{-30}$.
+Above $\sqrt T$ use regularity
+at index zero. Here $b(R)/2\ge(\log T)^{.95}$ and $B(R)<\sqrt T$
+for large $S$. At $R=T$ the bound is unrestricted. For $R>B_*$
+use the unrestricted induction and $j(R)=1+j(b(R))$, with $j=0$
+on $[S,B_*]$. Indices are nondecreasing and differ by at most
+one from $b(R)$ to $R$. Uniformly,
+\[
+ (\log b)^{-1}+(\log R)^{-1/(2d)}=o(\sigma_{j(R)}^2).
+\]
+Indeed $\log b(R)\le\theta^4\log R$ for large $R$ gives
+$\theta^{-2j(R)}\le(\log R/\log S)^{1/2}$ by induction. For
+positive index use this bound at $b(R)$ and multiply by
+$\theta^{-2}$. This is the small-error condition in
+\cite[(8.6), (15.1)]{MS}.
+
+\subsection{Counting the local exceptions}
+
+Fix a regular step with $k$ parents. In each lift take a unit-aligned
+nested dyadic grid. In the concentric box $Q_{200}$ of radius $200R$
+mark failed cells at dyadic $b/2\le s\le R/2$, using the respective
+induction conditions. Among $n$ occurrences at a scale one can select
+at least $n/C$ that are disjoint on the torus by bounded overlap
+and packing. This includes multiple lifts, since $R\le L$.
+
+At $B\le s\le R/2$ allow per parent at most $D_0(R/s)^\lambda$
+failures, $D_0$ a large fixed constant. Except with probability
+$\le\exp(-3kR^\kappa)$ at least $3k/4$ parents satisfy all these
+counts. Otherwise at some scale one could select
+$m=\lceil 6k(R/s)^\alpha\rceil$ disjoint failures, by summing
+$(s/R)^{\lambda-\alpha}$ over dyadic scales and taking $D_0$ large.
+There are $\le Ck(R/s)^d$ candidates. The log cost per choice is
+$O(\log R)$, absorbed by $s^\kappa$ since $1.68\kappa>1$.
+Now $ms^\kappa\ge6kR^\kappa$. At index zero these families meet
+the required count and proximity bounds, using
+$1000(T-R)+201R\le1000(T-s)$.
+
+For the smaller scales $b/2\le s\le B$, call a unit cell poor if
+some failed cell has centre within $100B$ of its centre, and
+exceptional if at one such scale there are more than
+$C_4\ell_1/s^{.80}$ such failures. We also call the union of all
+failed cells at dyadic scales $B\le s<R^{.4}$ together with their
+$5B$-neighbourhoods the \emph{tiny region}. In counting its units
+we include every unit cube whose closure meets this region, also
+when charging boundary faces from the retained side. This enlarges
+the count by at most a dimension-dependent factor, since all grids
+are unit aligned. We need three
+consequences of packing, adapted from \cite[Lemma~21.3]{MS}.
+\begin{enumerate}
+\item In any prescribed family of $O(kR^i)$ unit cells of bounded
+multiplicity in the working boxes, $i=d-1,d$, there are at most
+$kR^i e^{-\ell_1^{.70}}$ poor cells except with probability
+$\le\exp(-kR^{d-1.2})$. Indeed a violation gives, at one scale,
+at least $kR^i e^{-\ell_1^{.70}}/\ell_1^C$ disjoint failures from
+a list of $\le CkR^i\ell_1^C$ candidates, since each failure covers
+only $O(B^d)$ possible centres. The log cost per selected cell
+is $\le\ell_1^{.70}+O(\log\ell_1)=o(s^\kappa)$ since
+$.98\kappa\ge.784$. The estimate for the expected number therefore
+holds with factor two even under a density bounded by
+$\exp(CkR^{d-2.10})$.
+\item In the full working boxes $Q_{40}$ the number of exceptional
+units is at most $kR^{d-1.12}$ except with probability
+$\le\exp(-kR^{d-1.2})$. A violation gives at some scale
+$j\ge kR^{d-1.12}/\ell_1^C$ centres mutually separated on the torus
+by $300B$, each with $m_s=\lfloor C_4\ell_1/s^{.80}\rfloor+1$
+marked cells nearby. Extract $jm_s/C$ disjoint failures. Choosing
+the centres costs at most $O_d(j\ell_1)$ in logarithm and their lists
+$O_d(jm_s\log\ell_1)$. These costs are absorbed by $jm_s s^\kappa/C$
+for sufficiently large $C_4$, since $m_s s^\kappa>C_4\ell_1$.
+\item For the intermediate scales $B\le s<R^{.4}$, let $N_s$ denote
+the total number of failed $s$-cells across the $k$ working boxes
+$Q_{200}$. Except on an event $\mathcal E_{\mathrm{tiny}}$ of
+probability at most $\exp(-c k R^{.6\lambda+.4\kappa})$, we have
+$N_s\le D_0 k(R/s)^\lambda$ for every dyadic $s\in[B,R^{.4})$, and
+hence the total number of unit cells in the tiny region across all
+$k$ parents is at most
+\[
+ C\sum_{B\le s<R^{.4}} D_0 k(R/s)^\lambda s^d
+ \le C' k R^{d-.6(d-\lambda)}=o(kR^{d-1.10}).
+\]
+Indeed, if $N_s>D_0 k(R/s)^\lambda$ at some dyadic $s\in[B,R^{.4})$,
+packing extracts $m\ge c_d D_0 k(R/s)^\lambda$ pairwise disjoint
+failed $s$-cells from at most $Ck(R/s)^d$ candidates (which exceeds
+$k(R/s)^\alpha$ at index zero since $\lambda>\alpha$). The
+combinatorial log cost $O(\log R)$ per chosen cell is absorbed by
+$s^\kappa$ since $s\ge B$ and $1.68\kappa>1$, giving probability at
+most
+\[
+ \exp(-c m s^\kappa)
+ \le \exp(-c' k R^\lambda s^{\kappa-\lambda})
+ \le \exp(-c' k R^{.6\lambda+.4\kappa}),
+\]
+as $\kappa<\lambda$ and $s<R^{.4}$. Summing over the $O(\log R)$
+dyadic scales yields
+\[
+ \mathbb P(\mathcal E_{\mathrm{tiny}})
+ \le \exp(-c'' k R^{.6\lambda+.4\kappa}).
+\]
+Here
+\[
+ .6\lambda+.4\kappa
+ = \begin{cases}
+ 0.956 > 0.90 = d-2.10 & (d=3),\\
+ d-2.08+0.06/d > d-2.10 & (d\ge4).
+ \end{cases}
+\]
+Consequently, under any probability law with density bounded by
+$\exp(CkR^{d-2.10})$, the expected total number of unit cells in
+the tiny region across all $k$ parents satisfies
+\begin{equation}\label{eq:tiltedtiny}
+ \mathbb E_K|\textup{tiny region}|
+ \le o(kR^{d-1.10})
+     + CkR^d\exp\!\big(CkR^{d-2.10}-c''kR^{.6\lambda+.4\kappa}\big)
+ = o(kR^{d-1.10}).
+\end{equation}
+\end{enumerate}
+All three extractions use more than $k(R/s)^\alpha$ cells for large $R$,
+including at index zero, since $d-1.12>\alpha$ and $\lambda>\alpha$.
+They also work for any fixed positive fraction of the parents with a
+change of constants. The probability estimates absorb summation over
+the scales.
+
+\subsection{From failure to a test in one chart}
+
+Take the parents satisfying the counts and having at most
+$8R^d\exp(-\ell_1^{.70})$ poor units in $Q_{40}$. The preceding
+estimates leave at least half the parents, up to the stated
+probability errors. Apply the two-grid geometry of
+\cite[Lemmas~7.1 and 14.1]{MS} to the failures from $B$ upwards,
+declaring smaller cells unmarked for the geometry alone.
+The paths and cubical mask $M$ in those lemmas use marked cells
+only at scales at least $R^{.4}$. In $Q_{45}$ the relative volume
+and the perimeter divided by $R^{d-1}$ are $o(\tau_R)$.
+The number of possible masks per parent has logarithm at most
+\[
+ C(\log R)^C+CR^{.6\lambda}\log R=o(R^\kappa)
+\]
+by the counts in Step~6 of those proofs. The marked cells with
+$B\le s<R^{.4}$ and their $5B$-neighbourhoods, called the tiny
+region, meet at most
+\[
+ C\sum_{B\le s<R^{.4}}(R/s)^\lambda s^d
+ \le C R^{d-.6(d-\lambda)}=o(R^{d-1.10})
+\]
+unit cells. Let $\Omega=Q_{40}\setminus M$, up to boundaries.
+One may move the outer faces of $Q_{40}$ inward by at most one to
+align them to the unit grid. They lie outside all test supports.
+
+Here we record explicitly how the deterministic implication in
+\cite[Lemmas~8.1 and 15.1]{MS} is used. Outside the tiny region and
+poor cells in $\Omega$, follow the good ancestors from side $b$ to
+the fine grid, the fine path to its anchor, the good ancestors of
+that anchor to the coarse grid and the coarse path to a common
+low cell. These are the paths in the two-grid lemmas. The poor
+cells are excluded only at the starting point. The fine and coarse
+grid paths themselves use scales well above $B$. For a fixed
+chart, use as coordinate the actual chart value in seed cells and
+$V_{b(s)}^a$ in regular $s$-cells. Consecutive cells have overlapping
+parameter sets. Across a doubling $b(2s)/b(s)\in\{1,2\}$, so
+\eqref{eq:angreg} gives the change at a common parameter to
+within $\tau_{2s}$ for two regular cells. Each chain has at most
+one seed-to-regular transition. Its total coordinate variation,
+apart from that transition and conversions to actual directions,
+is bounded by
+\[
+ C\big((\log b)^{-3}+(\log R)^{-1/(2d)}\big)=o(\sigma_j^2)
+\]
+by the path lengths in \cite[(8.7), (15.2)]{MS}.
+Starting in a chart $g_*$ centred within $\eta/10$ of a direction
+at the common low cell, the at most three conversion errors
+$\le\sigma_0$ and the inverse-chart bound keep every step inside
+distance $\eta/2$ of the chart centre. In particular the estimates
+are required at every regular cell on this path. Measured from the
+common low \emph{coordinate} $A_*$, the initial $g_*(u_v(x))$,
+$b/2\le v\le b$, costs only one conversion, of size
+$\sigma_{\rm in}=\sigma_{j-1}$ for positive index or $\sigma_0$
+at index zero, in addition to $o(\sigma_j^2)$.
+
+For completeness the averaging and contraction now work as follows.
+The discarded relative volume is $o(\tau_R)$. The identity
+$u_t(y)=\int W_{t,y}(x)u_b(x)\,dx+O((b+1)/R)$ follows by
+the partition of unity of the translated lattice weights. Projection
+along the common direction loses $O(\sigma_{\rm in}^2)$ in
+length. This gives the required minimum length by choosing $C_2$
+large, and places all parent directions within $O(\sigma_0)$ of
+the common direction. In particular $g_*$ is required.
+If the last two tests in \eqref{eq:angreg} pass, the centring
+argument of \cite[(8.10), \S15.1(d)]{MS} gives
+$v=V_b^*(t,y)=A_*+o(\sigma_j^2)$. Indeed if the coarse grid
+is regular, replace $b$ by its value at the coarse scale using
+the last test, average once more at that scale and use the coarse
+paths on low cells. The high-cell volume, translation error and
+coarse path errors are as in those estimates, unchanged since the
+two $b$-values have ratio one or two. If all cells are seeds there
+is no conversion cost. With $E$ denoting the $W_{t,y}$ average,
+$Z=g_*(u_b)$ and $w=|u_b|$, subtract $c_0/2$ from $w$ in
+$E[w(Z-v)]$ to obtain
+\[
+ |E(wZ)/Ew-v|\le(1-c_0/3)\sigma_{\rm in}+o(\sigma_j^2).
+\]
+Here $c_0/2\le w\le3/2$ off the discarded region. Expanding the
+inverse chart and then each required chart about this centre gives
+the first test with error at most
+$(1+C\eta^2)(1-c_0/3)\sigma_{\rm in}+O(\sigma_{\rm in}^2)+o(\sigma_j^2)$.
+Take $(1+C\eta^2)(1-c_0/3)<\theta$, then $\sigma_0$ small.
+The diameter condition follows by the inverse-chart Lipschitz
+bound. Thus failure gives a signed component $Y_e$ of a difference
+in one of the last two tests of size at least $\tau_R/3$.
+Rounding parameters on a sufficiently fine mesh of order $\tau_R$
+in units of $R$ retains at least $\tau_R/4$ by the $L^1$ variation
+of the kernels.
+
+\paragraph{Cap margin for the arrays.}
+For a retained $x$ outside the tiny region, the good chain
+starting at its $B$-cell still exists, even in a poor unit.
+Continue it down to width $b$ or $b/2$ at any point $y$ within
+$4B$ of $x$ if the intervening cells of $y$ are good. The first
+overlap holds because $I_B$ permits displacements up to $20B$.
+The same argument gives length $\ge c_0/2$ and distance in
+direction $\le\delta/4$ from the centre of any required chart,
+by taking $\eta$ and then $\sigma_0$ small. Call this the inner cap.
+
+The horizontal arrays of \cite[(20.2)]{MS} have entries
+$u_{b'}(z+b'(i,j,0,\ldots,0))$
+for $b'\in\{b,b/2\}$ and $|i|,|j|\le2B/b'$, with centre
+$|z-x|_\infty\le B/8$. At a nonexceptional unit the number of
+vertices at which the downward continuation may fail is at most
+\[
+ C\sum_s \ell_1 s^{-.80}(1+s/b)^2
+ \le C\ell_1 b^{-.80} + C\ell_1 b^{-2}(C_4\ell_1)^{1.20/.80}.
+\]
+The two terms are $O(\ell_1^{.216})$ and $O(\ell_1^{.54})$,
+respectively, with sum less than $K_R:=\lfloor\ell_1^{.57}\rfloor$
+for large $R$. Indeed each failed cell cuts out $O((1+s/b)^2)$ points on the
+horizontal array and a contributing scale has $s^{.80}\le C_4\ell_1$.
+Thus on all but $O(kR^{d-1.10})$ retained units every array used
+has at most $K_R$ exceptions to the inner cap.
+
+\subsection{A single tilt on the original measurements}
+
+Suppose all $k$ parents fail outside the exceptional events above.
+Select $\lceil k/4\rceil$ failing parents satisfying both count
+conditions and denote this number again by $k$. We may fix their
+masks, charts, components, signs and rounded parameters. The total
+number of choices costs $\exp(o(kR^\kappa))$. Cells in different
+parents are counted separately, with bounded multiplicities.
+
+On each retained unit cell $z$ let $f_z\in[0,1]$ be the supremum,
+over the raw arrays just specified for points in that unit, of
+the $(K_R+1)$-st largest defect score among the vertices. Use a
+fixed Lipschitz score, zero in the inner cap and one outside
+\[
+ K_a=\{u:c_0/3\le |u|\le3/2,\ |u/|u|-a|\le\delta\}
+\]
+on the ball $|u|\le3/2$. Supremum and order statistic preserve
+continuity here. All arrays are admissible in the sense of
+\cite[Lemma~20.1]{MS} where $f_z<1$.
+
+Suppose the event $Y_e\ge\tau_R/4$ for all selected parents and
+$\sum_z f_z\le CkR^{d-1.10}$ has probability at least
+$\exp(-kR^{d-2.15})$. Tilt the original records by
+\[
+ K=R^{d-2.10}\sum_e Y_e-R^{-1.04}\sum_z f_z,\qquad
+ Z_K=\mathbb E e^K,\qquad d\mathbb P_K=e^K d\mathbb P/Z_K.
+\]
+On this event the penalty is $O(kR^{d-2.14})$. Consequently
+$\log Z_K\ge kR^{d-2.10}\tau_R/5$. Since
+$\mathbb E_K K\ge\log Z_K$ and the tests are bounded,
+\begin{equation}\label{eq:tiltedtests}
+ \sum_e\mathbb E_K Y_e\ge k\tau_R/5,\qquad
+ \sum_z\mathbb E_K f_z\le CkR^{d-1.06},\qquad
+ e^K/Z_K\le\exp(CkR^{d-2.10}).
+\end{equation}
+A change at one site affects at most a polylogarithmic number of
+penalty summands. The unweighted test sum changes by $O(R^{-d})$
+since each local average changes by $O(b^{-d})$ over volume $O(b^d)$.
+Thus $K$ has oscillation $\le R^{-1.04+o(1)}$ under any change at
+two neighbouring sites. Its support has size $O(kR^d)$.
+
+\subsection{Free energy of the tilted state}
+
+Condition on the independent axes and the auxiliary fair signs used
+on charge defects, collectively $\omega$. In the corresponding
+occupation and spin basis $p$ the score is a diagonal operator
+$K_\omega$. With $\gamma$ the original Gibbs state put
+\[
+ A_\omega=e^{K_\omega/2},\qquad
+ \rho=Z_K^{-1}\int A_\omega\gamma A_\omega\,d\omega,\qquad
+ F=\beta^{-1}D(\rho\Vert\gamma).
+\]
+Lemma~\ref{lem:gibbstilt}, in its averaged form, gives
+\[
+ F\le \beta^{-1}(\mathbb E_K K-\log Z_K)
+ -\frac{1}{2Z_K}\int {\rm Tr}\,\gamma
+        [A_\omega,[A_\omega,H_c]]\,d\omega .
+\]
+Indeed, with $Z_\omega={\rm Tr}(\gamma A_\omega^2)$, averaging
+the normalized bounds with weights $Z_\omega/Z_K$ subtracts
+the nonnegative relative entropy of those weights from the
+classical term. Since $\log Z_K>0$ and $K\le CkR^{d-2.10}$
+pointwise, the classical term is at most $CJkR^{d-2.10}$ for
+$\beta J\ge1$.
+
+Only hopping terms contribute to the double commutator.
+On a hopping entry $pq$,
+\[
+ \frac{(A_p-A_q)^2}{A_pA_q}
+ =4\sinh^2((K_p-K_q)/4)\le R^{-2.08+o(1)} .
+\]
+By positivity the absolute value of the corresponding entry of
+$A_\omega\gamma A_\omega$ is bounded by the geometric mean of the
+two diagonal entries. A hop toggles the defect indicator $d_i$ at
+a chosen endpoint $i$, and the number of possible entries per row
+or column per bond is bounded. Cauchy--Schwarz over configurations,
+axes and bonds, followed by Lemma~\ref{lem:localcharge}(1) on the set
+$V$ of affected endpoints, therefore bounds the absolute value
+of the second term by
+\[
+ CtR^{-2.08+o(1)}
+ \sqrt{kR^d\sum_{i\in V}{\rm Tr}(\rho d_i)}
+ \le CJ R^{-2.08+o(1)}
+ \sqrt{kR^d(kR^d+F/J)} ,
+\]
+where $t$ here denotes the hopping strength.
+Solving the quadratic inequality gives
+\begin{equation}\label{eq:anglecost}
+                    F/J\le k R^{d-2.08+o(1)}.
+\end{equation}
+
+\subsection{Recovering a sum of short exchanges}
+
+The next lemma implements the short exchanges of
+\cite[Lemma~20.1]{MS} in $d$ spatial dimensions. The spin space
+remains three-dimensional. We give the construction because the
+transverse derivatives compare arrays in different planes. Only
+spatial smoothness after averaging is needed, so we can choose the
+raw primitive piecewise.
+
+\begin{lemma}[Horizontal primitive in $d$ dimensions]\label{lem:horizontal}
+Fix a chart $a$ and put $H_R=\exp(2\ell_1^{.61})$. For each
+$b'\in\{b,b/2\}$ there is an $a^\perp$-valued smooth function
+$G_{b'}(x)$ of position, depending only on records within maximum
+distance $3B$ of $x$, with $|G_{b'}|+B|\nabla G_{b'}|\le H_R$.
+\begin{enumerate}
+\item On any nonpoor unit outside the tiny region,
+$G_{b'}(x)$ equals a spatial convolution of $g_a(u_{b'})$ by a
+fixed probability kernel supported within $3B$ of zero, up to
+$O(\ell_1^{-60})$. This holds regardless of the chart centre.
+\item For each component of $G_b-G_{b/2}$ and of
+$B\partial_{x_k}G_b$, $1\le k\le d$, there is a symbol on all
+records agreeing with the component to $O(R^{-10})$ on a unit
+$z$ whenever $f_z<1$. Each symbol is a superposition of real or
+imaginary parts of
+\[
+ a'\cdot(m_p\times m_q)
+       \exp\left(i\sum_i c_i\, a'\cdot m_i\right)
+\]
+with a common unit spin axis $a'$ for each choice of two angular
+variables and chart. All sites lie within $3B$ of $x$, and
+\[
+ 0<|p-q|_\infty\le Cb,\qquad
+ \sum_i|c_i|\le C\ell_1^{1.08},\qquad
+ \max_i|c_i|\le C\ell_1^{1.08}b^{-d}.
+\]
+The total absolute coefficient mass is at most $H_R$ even
+conditionally on the angular variables.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Raw arrays and angular coordinates.}
+At a centre $y\in\mathbb R^d$ take the horizontal array with
+vertices $u_{ij}=u_{b'}(y+b'(i,j,0,\ldots,0))$ for
+$|i|,|j|\le2n$, where $n=B/b'\asymp\ell_1^{.70}$.
+Write $I_n=\{i\in\mathbb Z:|i|\le\lfloor n/8\rfloor\}$.
+Admissibility means at most $K_R$ entries outside $K_a$.
+Use the algebra of \cite[(20.6)--(20.12)]{MS}, as follows.
+
+Take $e$ uniform on the unit circle in $a^\perp$, put
+$v=a+ie$, $t_e=a\times e$, and use bilinear dot products.
+For $a\cdot u>0$ in the chart, with our factor of two,
+\[
+ g_a(u)=2\,\mathbb E_e\,t_e\frac{t_e\cdot u}{v\cdot u},\qquad
+ \frac{t_e\cdot w}{v\cdot w}-\frac{t_e\cdot u}{v\cdot u}
+ =\frac{i v\cdot(u\times w)}{(v\cdot u)(v\cdot w)} .
+\]
+The first formula on the cap follows by writing $u=xa+yf$
+with $x>0$, $f$ unit in $a^\perp$, and integrating the component
+along $f$ using
+$\int_0^{2\pi}(x+iy\cos\theta)^{-1}d\theta/(2\pi)
+=(x^2+y^2)^{-1/2}$. The second follows from $v\times t_e=iv$.
+Fractions below are interpreted after polynomial cancellation.
+
+Write $s_j=v\cdot u_j$ with $j$ a vertex index, $c=c_0/10$, and
+$s_j(\zeta)=s_j+\zeta(\overline{s_j}-c)$.
+Call an entry safe if its length is at least $c_0/4$ and its
+direction is within $4\delta$ of $a$. For a safe entry
+$\Re s_j\ge2c$ and $|\Im s_j|\le6\delta$, so
+$\Re s_j-|s_j-c|\ge c/2$. Thus throughout $|\zeta|\le1$
+a safe entry has $\Re s_j(\zeta)\ge c/2$ and all entries have
+$|s_j(\zeta)|\le4$.
+
+\emph{Weights on crossing strips.}
+Take $C_*$ large enough that $|1-z/C_*|\le\rho_*<1$ on
+$\mathcal G=\{|z|\le5,\ \Re z\ge c/3\}$.
+Put $g(z)=1-(1-z/C_*)^{m}$, $m=\lceil A_0\log n\rceil$,
+and $q_n=\lceil n^{.82}\rceil>K_R$ for large $R$.
+For each central row $i\in I_n$ put $\Xi_i=\prod_{j\text{ in row }i}g(s_j)$,
+using the entire row. Draw an ordered list $i_1,\ldots,i_J$ of
+$J=\lceil A_1 q_n\rceil$ distinct central rows uniformly, and put
+\[
+ N_i=\mathbb E\sum_{h=1}^J {\bf1}_{i_h=i}\Xi_i
+                 \prod_{l<h}(1-\Xi_{i_l}),\qquad
+ D_*=\sum_iN_i=1-\mathbb E\prod_{h=1}^J(1-\Xi_{i_h}).
+\]
+The expectation is over the list only. Define the same quantities
+for columns. Assign a central vertex $(i,j)$ the weight
+$w_{ij}=(N_i/D_*)_{\rm row}(N_j/D_*)_{\rm col}$.
+
+If at most $q_n$ variables of modulus $\le5$ are outside $\mathcal G$,
+a strip with no such variable has $|1-\Xi_i|\le n^{-200}$
+for $A_0$ large. A strip with $h_i\ge1$ such variables satisfies
+$|\Xi_i|+|1-\Xi_i|\le\exp(Cm h_i)$, since all other factors cost
+at most $1+\rho_*^m$. Hence
+$|1-D_*|\le n^{-200(J-q_n)}\exp(Cm q_n)\le1/2$
+by taking $A_1$ large after $A_0$. This applies also to
+$s_j(\zeta)$ on admissible arrays. Every summand of a vertex
+weight contains all factors on its row and column. Since
+$g(0)=0$, division by $s_j$ at a visited vertex of either strip
+cancels in the numerator.
+
+On admissible arrays define the raw value
+\[
+ P_{b'}(y)=2\Re\,\mathbb E_e\,
+       t_e\sum_{i,j\in I_n} w_{ij}\frac{t_e\cdot u_{ij}}{s_{ij}} .
+\]
+On other arrays define it as the uniform central average of
+$g_a(u_{ij})$. These are bounded measurable prescriptions with
+$|P_{b'}|\le\exp(Cq_n\log n)$ by the strip estimates and cancellation
+($g(z)/z$ is a finite geometric sum divided by $C_*$).
+If all vertices are safe, each strip weight is
+$|I_n|^{-1}+O(n^{-190})$, by retaining the first draw and bounding
+each later term by the first failure factor. Hence the raw value
+agrees with the central chart average up to $O(n^{-100})$.
+This conclusion holds whenever all lengths are at least $c_0/3$
+and the directions have diameter at most $\delta$. On admissible
+arrays at least one vertex is in $K_a$, so all are safe, and on
+other arrays it holds by definition.
+
+\emph{Smoothing and differences.}
+Use a product probability kernel $\Psi$ of smooth even bumps about
+zero, supported within $B/256$ in coordinates $1,2$ and within
+$b/256$ in every other coordinate. Use this same kernel for both meshes.
+Set $G_{b'}(x)=\int\Psi(y-x)P_{b'}(y)\,dy$. On a nonpoor unit
+outside the tiny region, the good chains of all vertices in one
+array meet the same $B$-cell. Indeed all vertices are within $4B$
+of the unit, their cells at scales $b/2$ through $B$ are good,
+and the last overlap uses the $20B$ range of $I_B$. The coordinate
+variation bound along these chains, including the endpoint
+conversions, gives direction diameter at most $\delta$ for
+$\sigma_0$ sufficiently small and $R$ large. The length bound holds
+at each vertex by the corresponding cell condition. This local
+argument uses no information about the tilted law. Convolving the
+central average amounts to convolving $g_a(u_{b'})$ by $\Psi$
+and the uniform translation measure on the central offsets.
+Since $n^{-100}=O(\ell_1^{-70})$, this proves part~1.
+
+For any $k$ write
+\[
+ B\partial_{x_k}G_b(x)=
+ \iint -B(\partial_k\Psi)(y-x)\Psi(y'-x)
+              \big[P_b(y)-P_b(y')\big]\,dy\,dy' .
+\]
+The subtraction is exact since the derivative integrates to zero.
+For the mesh difference use $\Psi$ in both factors and
+$P_b(y)-P_{b/2}(y')$. The weight has total variation $O(1)$ for
+the mesh difference and horizontal derivatives. For each $k\ge3$
+it is $O(B/b)$ since the differentiated bump has width $b/256$.
+Thus the same formula treats derivatives between parallel planes,
+and the raw bound gives the asserted global bounds on $G$ and
+its first spatial derivatives. No differentiation of the
+admissibility test is involved.
+
+\emph{A path joining two arrays.}
+On a unit with $f_z<1$ both arrays are admissible for every pair
+of centres in these integrals. Multiply the two sets of weights,
+each summing to one, to express the difference by differences
+of fractions between two tagged central vertices. From the first
+tag follow its full row and approach the column of the second
+tag, then follow that column to the second tag. More precisely,
+the horizontal projections of the strips cross within both strips because
+the central offsets are at most $B/8$, the centres differ by at most
+$B/128$ horizontally, and each strip extends $2B$ in each direction.
+Choose the nearest vertex in each strip to the projected crossing.
+Their projected distances from the crossing are at most $b/2$
+and their other coordinates differ by at most $2b/256=b/128$.
+The jump is therefore $O(b)$ in maximum norm. Every other step
+has length at most $b$. This also holds when the two meshes differ.
+
+Telescope using the angular difference identity on these steps.
+A step with endpoint vectors $u_j,u_l$ contributes, apart from
+a sign and the bounded vector prefactor, a term
+\[
+   i v\cdot(u_j\times u_l) F(s),\qquad
+   F(s)=\frac{w_{\rm first}w_{\rm second}}{s_j s_l}.
+\]
+Use two separate variable lists even for coincident arrays.
+The divisors cancel because the visited vertices are on the two
+selected strips. The identities extend through zeros by continuity.
+For $|\zeta|\le1$, $(v+\zeta\bar v)F(s(\zeta))$ is holomorphic
+on a neighbourhood of the disk by the denominator estimates.
+Averaging on $\zeta=e^{2i\theta}$ recovers its value at zero.
+On the circle set $a'=a\cos\theta+e\sin\theta$. Then
+$v+\zeta\bar v=2e^{i\theta}a'$ and
+$s_j(\zeta)=2e^{i\theta}(a'\cdot u_j)-ce^{2i\theta}$.
+All step coefficients now use only real projections on the same
+axis $a'$.
+
+\emph{Global Fourier coefficients.}
+We spell out the extension in the array variables to ensure that
+the symbols used on bad records are controlled as well.
+Use period $16$ in each projection variable and the norm
+\[
+ \|f\|_{\mathcal W}=\sum_\nu|\widehat f(\nu)|
+       \exp\left(\epsilon\sum_j|\nu_j|^{19/20}\right).
+\]
+It is submultiplicative by concavity of the power. Write
+$z(r)=2e^{i\theta}r-ce^{2i\theta}$. For each entry allow two
+smooth periodic substitutions. The unrestricted one applies $z$
+to a smooth clamp of $r$ to $[-2,2]$ equal to $r$ on $[-3/2,3/2]$.
+For the safe one also clamp to a small enlargement of the convex
+hull of the projections of safe vectors, keeping that hull fixed.
+Its image under $z$ lies in $\mathcal G$ since the hull maps into
+$\{\Re z\ge c/2,\ |z|\le4\}$ by the disk bound and convexity.
+All margins are uniform in the angles. Such clamps can be formed
+by smoothing interval projections with a fixed smaller even bump,
+using a periodic extension away from $[-2,2]$ for the first clamp.
+Use bumps of Gevrey order $20/19$, for instance normalized products
+of translates of $\mathbf1_{x>0}\exp(-x^{-19})$ with their reflections.
+The derivative bound $C^{j+1}(j!)^{20/19}$ follows by Cauchy's
+estimate on disks of radius $c' x$ and maximizing
+$x^{-j}\exp(-c''x^{-19})$.
+
+For the safe substitution $z_s$ and unrestricted one $z_u$,
+uniformly for integers $h\ge0$,
+\[
+ \|(1-z_s/C_*)^h\|_{\mathcal W}\le C\rho_1^h,\qquad
+ \|(1-z_u/C_*)^h\|_{\mathcal W}\le C^{h+1}
+ \quad(\rho_*<\rho_1<1).
+\]
+Indeed the analytic outer powers on a fixed complex neighbourhood
+are bounded by $\rho_1^h$ or $C^h$, respectively. Cauchy estimates
+and composition with the clamps preserve the derivative bounds
+above with this extra factor. In the coefficient of derivative
+order $j$ divided by $j!$, the factorial factors of an ordered
+composition of $j$ multiply to at most $(j!)^{1/19}$ and the number
+of ordered compositions is at most $2^j$. Integrating by parts and
+optimizing the order then gives Fourier decay
+$C\exp(-c'|\nu|^{19/20})$ times the same factor. Choose
+$\epsilon<c'$.
+
+For each array use unrestricted substitutions on a prescribed
+set $J'$ of at most $q_n$ vertices and safe substitutions elsewhere.
+All strip bounds above now hold in $\mathcal W$, increasing $A_0$
+and then $A_1$ if necessary. In fact the safe error per vertex
+is $\le C\rho_1^m$, an unrestricted factor costs $\exp(Cm)$,
+and a cancelled factor $g(z)/z$ costs at most $\exp(Cm)$
+by its geometric sum. There are at most two cancellations.
+In each strip family a list visits each strip at most once.
+Thus $\|1-D_*\|_{\mathcal W}\le1/2$ and the inverse costs at most
+two by the geometric series. The resulting cancelled coefficient
+$F_{J'}$ costs at most $\exp(C q_n\log n)$ per array.
+Extend it by the following operation separately on both lists:
+\[
+   \sum_{|A|\le q_n}\ \sum_{J'\subseteq A}
+            (-1)^{|A|-|J'|}F_{J'} .
+\]
+When substitutions differ on a set $E$ of size at most $q_n$,
+the summands cancel in pairs for $A\not\subset E$ and the sum is
+$F_E$. This gives exactly the unrestricted coefficient on
+admissible arrays. The number of terms is at most
+$\exp(C q_n\log n)$, since each list has $O(n^2)$ vertices.
+
+\emph{Truncation and the lattice phases.}
+There are polynomially many choices of tagged vertices and steps
+in $\ell_1$. Since $q_n=O(\ell_1^{.574})$, the sum of the weighted
+norms after the spatial integrations, for fixed angles, is bounded by
+\[
+  M_R=C(1+B/b)\ell_1^C
+              \exp(C\ell_1^{.574}\log\ell_1).
+\]
+Here $B/b=O(\ell_1^{.70})$ includes every transverse derivative.
+Thus $M_R=o(H_R)$, and truncating to $\sum_j|\nu_j|\le\ell_1^{1.08}$
+costs, including bounded spin products, at most
+\[
+ CM_R \exp(-\epsilon\ell_1^{1.08\cdot19/20})=O(R^{-10}),
+ \qquad 1.08\cdot19/20=1.026>1 .
+\]
+This uses $\sum_j|\nu_j|^{19/20}\ge(\sum_j|\nu_j|)^{19/20}$
+and is independent of the number of Fourier variables.
+
+For either mesh write $u_j=\sum_i w_{ji}m_i$. These weights sum
+to one, are nonnegative and have maximum $O_d(b^{-d})$ by the
+uniform Riemann-sum estimate for $\varphi$ at width at least $b/2$.
+A retained Fourier mode has lattice coefficients
+$c_i=(2\pi/16)\sum_j\nu_j w_{ji}$, giving both claimed bounds.
+Expanding $u_j\times u_l$ costs total weight one. Its two sites
+lie within $b$ of the corresponding vertices, hence within $Cb$
+of each other and within $3B$ of $x$. Terms with identical sites
+vanish. Taking real and imaginary parts and averaging over the
+two angles gives the claimed global symbols. The bounds were
+uniform before that averaging, completing the proof.
+\end{proof}
+
+In what follows $G_{b'}$ denotes the chosen scalar component of
+this primitive, with the sign placed in the test weight when needed.
+
+In the tilted expectation of $\sum_eY_e$, replace the chart values
+under the kernels by $G_{b'}$. The convolution costs $O(B/R)$ per
+test by $L^1$ translation of the weight. On nonpoor units outside
+the tiny region the pointwise error is $O(\ell_1^{-60})$; poor units
+contribute at most $CkH_R e^{-\ell_1^{.70}}$ by the poor-unit
+estimate for $i=d$ and \eqref{eq:tiltedtests}, and tiny-region units
+contribute at most $CR^{-d}H_R\,\mathbb E_K|\text{tiny region}|
+=o(kR^{-1.10}H_R)$ by \eqref{eq:tiltedtiny}. All three errors are
+$o(k\tau_R)$. Discard the masks at the same accuracy, using the
+bounded primitive on nonpoor cells outside the tiny region, the
+$i=d$ poor-unit bound, and \eqref{eq:tiltedtiny}.
+
+For a spatial difference write the signed kernel as
+$-\operatorname{div} B_e$ by interpolating linearly between its
+two parameters, as in \cite[(6.6)]{MS}. Then
+$|B_e|\le CR^{1-d}$ and its support is inside $Q_{21}$.
+Integrate by parts on $\Omega$. On nonpoor faces outside the tiny
+region, $|G_b|\le C$ and the mask perimeter bound yields a total
+boundary cost $o(k\tau_R)$. On poor faces the expected absolute cost
+is at most $CkH_R e^{-\ell_1^{.70}}$, by the poor-unit estimate for
+$i=d-1$ on the predetermined list of boundary units. On mask
+boundary faces lying inside the tiny region, every such boundary
+unit belongs to the tiny region, so \eqref{eq:tiltedtiny} bounds
+their total expected contribution by
+$CR^{1-d}H_R\,\mathbb E_K|\text{tiny region}|
+=o(kR^{-.10}H_R)=o(k\tau_R)$. For the other test use the scale
+difference directly.
+Let $D_z$ be the integral on a retained unit of the replacement
+symbol for $R^{d-1}B_e\cdot\nabla G_b$ or
+$\pm R^{d-1}W_{t,y}(G_b-G_{b/2})$, respectively.
+The errors on units where the identities may fail are at most
+\[
+ C R^{1-d}H_R\sum_z\mathbb E_K f_z
+ \le kR^{-.06+o(1)}
+\]
+because failure requires $f_z=1$ and the primitive and its
+derivatives are bounded by $CH_R$. Hence
+\begin{equation}\label{eq:angshort}
+ \sum_e\mathbb E_KY_e
+       =R^{1-d}\sum_z\mathbb E_K D_z+o(k\tau_R).
+\end{equation}
+
+Let $\widehat D_z$ denote quantization by the product measurement.
+Freeze the score on the support of $D_z$ by replacing the recorded
+values there by fixed vectors. This changes $K$ by at most
+$R^{-1.04+o(1)}$ since there are only polylogarithmically many
+sites in the support. With the frozen score, and denominator
+$Z_K$ unchanged, integrating the measurements on that support
+gives exactly the expectation of $\widehat D_z$ in the frozen
+trial. In fact the frozen exponential acts only on the complement
+and commutes with the even local measurement operators. Restoring
+the score changes both expressions by at most $R^{-1.04+o(1)}$.
+For the operator expression use the Hilbert--Schmidt amplitudes
+$A_\omega\gamma^{1/2}/\sqrt{Z_K}$ of integrated squared norm one.
+The pointwise ratio bound on the diagonal entries of the two
+exponentials bounds the change in integrated $L^2$ norm by
+$R^{-1.04+o(1)}$, and $\|\widehat D_z\|\le CH_R=R^{o(1)}$.
+
+Summing this error over $O(kR^d)$ units and applying the
+normalization in \eqref{eq:angshort} costs at most
+\[
+ R^{1-d} k R^{d-1.04+o(1)}
+       = k R^{-.04+o(1)} = o(k\tau_R).
+\]
+Apply Theorem~\ref{thm:thermal-current} at $h=R^{-1.03}$,
+integrating over the common angular variables separately for
+each of the finitely many charts. The labels have bounded
+multiplicity and the preceding phase and support bounds apply.
+By \eqref{eq:anglecost},
+\[
+ \left|\sum_z{\rm Tr}(\rho\widehat D_z)\right|
+ \le R^{o(1)}\left(\frac{F}{Jh}+CkR^d h\right)
+ \le kR^{d-1.03+o(1)} .
+\]
+Equation~\eqref{eq:angshort} now contradicts
+\eqref{eq:tiltedtests}. The cost of the union over test choices
+is absorbed since $d-2.15>\kappa$. Together with the count
+estimates this proves \eqref{eq:anggoal} and closes the induction.
+
+\paragraph{Uniformity of the thresholds.}
+Fix $d$, the kernel and the seed margins. Choose $\theta$, the
+chart net and the inverse-chart and length constants $C_1,C_2$,
+then $\sigma_0$ small enough for all cap and contraction margins.
+Choose the count and packing constants, including $D_0,C_4$.
+Next choose $S$ large enough for the regular steps, including
+the thermal current bound with the indicated coefficients.
+Choose $B_*$ as above. There are only finitely many seed estimates
+left, one for each dyadic $T\in[S,B_*]$. Take the maximum of
+$14$ and all required lower bounds on $\beta J$, and the smallest allowed positive
+$\varepsilon_d$ for these comparisons and the current bound.
+Finally decrease the upper threshold on $r$ and increase the lower
+threshold on $L$ to meet all the finite-scale and current requirements,
+with $L>2B_*$. In the angular estimate the hopping enters directly
+only through the bound $|t_{xy}|\le(1+\varepsilon_d)t$ on each
+matrix element, up to a fixed spin multiplicity. Neither the
+geometry nor the tilted measurement requires identical bonds.
+Thus the resulting thresholds $c_d,U_0(d),L_0(d)$ in
+Theorem~\ref{thm:neel} work simultaneously for the entire
+temperature interval and for all patterns in \eqref{eq:hopping}.
+
+\paragraph{Macroscopic order.}
+Take $R$ to be the largest dyadic length at most $L$. On the regular
+event the vectors $u_R(y)$ over a fundamental cube have lengths
+at least $.065$ and direction diameter less than $.01$. Their
+spatial mean equals $N^{-1}\sum_i m_i$, $N=L^d$, by the partition
+of unity and translation of the weights. Its projection along any
+one of the directions exceeds $.06$. For distinct sites the product
+measurement has the exact staggered spin product moments, and
+the diagonal error is at most $9/(4N)$. Thus
+\[
+ \frac{1}{N^2}\sum_{i,j}\varepsilon_i\varepsilon_j
+ {\rm Tr}(\gamma\,\mathbf S_i\cdot\mathbf S_j)
+ \ge (.06)^2(1-e^{-R^\kappa})-\frac{9}{4N}.
+\]
+No translation symmetry of the state is used.
+
+
+\section{Proof of Theorems~\ref{thm:pair}, \ref{thm:cdw}, and \ref{thm:spin}}\label{sec:shibaheis}
+
+We now deduce the attractive-Hubbard and non-uniform Heisenberg theorems directly from Theorem~\ref{thm:neel}.
+
+\begin{proof}[Proof of Theorems~\ref{thm:pair} and \ref{thm:cdw}]
+Let $W$ be the unitary partial particle-hole (Shiba) transformation on $\mathcal F(\Lambda)$ determined by $W c_{x\uparrow} W^* = c_{x\uparrow}$ and $W c_{x\downarrow} W^* = \varepsilon_x c_{x\downarrow}^\dagger$. Because $\varepsilon_x\varepsilon_y = -1$ on every nearest-neighbour bond $\langle xy\rangle$ of the even torus $\Lambda$, the bond hopping operator $K_{xy}$ of \eqref{eq:Hcdef} satisfies $W K_{xy} W^* = K_{xy}$ on every bond, so $W\mathsf T W^* = \mathsf T$. Moreover $W(n_{x\uparrow}-\frac{1}{2})W^* = n_{x\uparrow}-\frac{1}{2}$ and $W(n_{x\downarrow}-\frac{1}{2})W^* = -(n_{x\downarrow}-\frac{1}{2})$, whence
+\[
+  W D W^* = \sum_{x\in\Lambda}\Big(-(n_{x\uparrow}-\tfrac{1}{2})(n_{x\downarrow}-\tfrac{1}{2}) + \tfrac{1}{4}\Big)
+          = -D + \frac{N}{2},
+\]
+and therefore $W H_c(U) W^* = H_c(-U) + \frac{U}{2}N$ identically on all of $\mathcal F(\Lambda)$. Consequently $W \gamma_U W^* = \gamma_{-U}$ at every temperature $T = \beta^{-1} > 0$.
+
+Now $W S_x^- W^* = \varepsilon_x c_{x\downarrow} c_{x\uparrow} = \varepsilon_x\Delta_x$, $W S_x^+ W^* = \varepsilon_x \Delta_x^\dagger$, and $W S_x^3 W^* = \frac{1}{2}(n_x - 1)$. Setting $A^\alpha = \sum_{x\in\Lambda}\varepsilon_x S_x^\alpha$ ($\alpha \in \{1,2,3\}$) and $A^\pm = A^1 \pm i A^2$, we obtain
+\[
+  W (A^+ A^-) W^* = \sum_{x,y\in\Lambda} \Delta_x^\dagger \Delta_y, \qquad
+  W \big(4(A^3)^2\big) W^* = \sum_{x,y\in\Lambda}\varepsilon_x\varepsilon_y (n_x - 1)(n_y - 1).
+\]
+On the other hand, $A^+ A^- = (A^1)^2 + (A^2)^2 + S_{\mathrm{tot}}^3$, where $S_{\mathrm{tot}}^3 = \sum_x S_x^3$. Since $H_c(U)$ is $\mathrm{SU}(2)$ spin-rotation invariant, so is $\gamma_U$, which gives $\operatorname{Tr}(\gamma_U S_{\mathrm{tot}}^3) = 0$ and $\operatorname{Tr}(\gamma_U(A^1)^2) = \operatorname{Tr}(\gamma_U(A^2)^2) = \operatorname{Tr}(\gamma_U(A^3)^2) = \frac{1}{3} N^2 q_N(U,T)$. Taking traces against $\gamma_U$ and conjugating by $W$ gives
+\[
+  p_N(U,T) = \frac{2}{3}\,q_N(U,T), \qquad
+  c_N(U,T) = \frac{4}{3}\,q_N(U,T)
+\]
+at every $T > 0$. Testing the $N\times N$ Hermitian pair correlation matrix $M_{xy} = \langle\Delta_x^\dagger\Delta_y\rangle_{-U}$ against the normalized constant vector $N^{-1/2}(1,\dots,1)$ yields $\lambda_{\max}(M) \ge N p_N(U,T) = \frac{2}{3} N q_N(U,T)$. Combining with Theorem~\ref{thm:neel} proves Theorems~\ref{thm:pair} and \ref{thm:cdw}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spin}]
+Fix an even side $L \ge L_0(d)$, a coupling pattern $(J_{xy})$ satisfying $(1-\varepsilon_d)J_0 \le J_{xy} \le (1+\varepsilon_d)J_0$, and a temperature $0 < T \le c_d J_0/4$ (with $\beta = 1/T$). Set $J = J_0/4$ so that $0 < T \le c_d J$, choose $t > 0$ and $U > 0$ with $t^2/U = J$ and $r = t/U \le 1/U_0(d)$, and define hopping amplitudes $t_{xy} = t\sqrt{J_{xy}/J_0}$. Since $|\sqrt{1+s} - 1| \le |s|$ for $|s| \le 1$, we have $(t_{xy}) \in \mathcal T_{\varepsilon_d}$, so Theorem~\ref{thm:neel} yields $q_N(U,T) \ge b_L$ uniformly for all $0 < r \le 1/U_0(d)$ at this fixed even $L \ge L_0(d)$ (because $L_0(d)$ does not depend on $r$).
+
+We let $r \downarrow 0$ with $L$, $\beta J$, and $(J_{xy})$ fixed. In units of $J$, $H_c(U)/J = r^{-2} D + r^{-1}\mathsf T$ on the finite-dimensional space $\mathcal F(\Lambda)$ ($\dim\mathcal F = 4^N$). Let $P$ be the orthogonal projection onto the all-singles subspace $\mathcal S = \{D = 0\} \cong (\mathbb C^2)^{\otimes N}$ and set $P^\perp = I - P$. On the full Fock space $\mathcal F$, every occupation basis state with at least one defect satisfies $D = \frac{1}{2}\sum_x (n_x - 1)^2 \ge \frac{1}{2}$, so $D P^\perp \ge \frac{1}{2} P^\perp$ (note that on the half-filled subspace in \cite[Lemma~24.4]{MS}, $D \ge 1$ on $P^\perp$, whereas on $\mathcal F$ the gap is $1/2$). Split $\mathsf T = \mathsf T_0 + \mathsf T_*$ into the block-diagonal and off-diagonal parts with respect to the eigenspaces of $D$; note $\mathsf T_0 P = P\mathsf T_0 = 0$. Setting $S_1 = (\operatorname{ad}_D)^{-1}\mathsf T_*$ (anti-Hermitian, bounded in terms of $L$) and $V_{\mathrm{sw}} = [S_1, \mathsf T_0] + \frac{1}{2}[S_1, \mathsf T_*]$, the computation of \cite[\S24.2 and Lemma~24.4]{MS} gives
+\[
+  P V_{\mathrm{sw}} P = H_{\mathrm{eff}} := 4\sum_{\langle xy\rangle}\frac{J_{xy}}{J_0}\Big(\mathbf S_x\cdot\mathbf S_y - \frac{1}{4}\Big),
+\]
+where $J H_{\mathrm{eff}} = H_{\mathrm{spin}} - \frac{1}{4}\sum_{\langle xy\rangle} J_{xy}$, and
+\[
+  H' := e^{r S_1}(H_c(U)/J)e^{-r S_1} = r^{-2} D + r^{-1}\mathsf T_0 + V_{\mathrm{sw}} + r R_r,
+  \qquad \|R_r\| \le C_L.
+\]
+To eliminate the $O(1)$ off-diagonal coupling between $P$ and $P^\perp$, define the anti-Hermitian operator $S_2 = (\operatorname{ad}_D)^{-1}(P V_{\mathrm{sw}} P^\perp + P^\perp V_{\mathrm{sw}} P)$ (well-defined since $D P = 0$ and $D P^\perp \ge \frac{1}{2} P^\perp$). Conjugating once more by $e^{r^2 S_2}$ cancels $P V_{\mathrm{sw}} P^\perp + P^\perp V_{\mathrm{sw}} P$ against $[S_2, D]$ and yields
+\[
+  H'' := e^{r^2 S_2} H' e^{-r^2 S_2} = H_{\mathrm{blk}} + r \widetilde R_r, \qquad
+  H_{\mathrm{blk}} := P H_{\mathrm{eff}} P + P^\perp H_\perp P^\perp, \qquad
+  \|\widetilde R_r\| \le C'_L,
+\]
+where $H_\perp := r^{-2} D + r^{-1}\mathsf T_0 + V_{\mathrm{sw}}$ satisfies $P^\perp H_\perp P^\perp \ge (\frac{1}{2} r^{-2} - C_L r^{-1} - C'_L)P^\perp \ge \frac{1}{4} r^{-2} P^\perp$ for all sufficiently small $r > 0$. Since $P H_{\mathrm{eff}} P \ge -C_L P$ and $P^\perp H_\perp P^\perp \ge 0$, Duhamel's formula gives
+\[
+  \big\|e^{-\beta J H''} - e^{-\beta J H_{\mathrm{blk}}}\big\|
+  \le \beta J \cdot r \|\widetilde R_r\| \cdot e^{\beta J C''_L} = O_{L,\beta J}(r),
+\]
+while $\|P^\perp e^{-\beta J H_{\mathrm{blk}}} P^\perp\| \le e^{-\beta J/(4r^2)} \to 0$ as $r \downarrow 0$. Because $U_r := e^{r^2 S_2} e^{r S_1}$ satisfies $\|U_r - I\| = O_L(r)$ and $\dim\mathcal F < \infty$, it follows that $e^{-\beta H_c(U)} = U_r^* e^{-\beta J H''} U_r \to P e^{-\beta J H_{\mathrm{eff}}} P$ in trace norm as $r \downarrow 0$. Since $J H_{\mathrm{eff}}$ differs from $H_{\mathrm{spin}}$ only by an additive constant on $\mathcal S$ and $\operatorname{Tr}_{\mathcal S} e^{-\beta H_{\mathrm{spin}}} > 0$, normalizing by the trace yields $\gamma_U \to P \gamma_\beta^{\mathrm{spin}} P$ in trace norm, where $\gamma_\beta^{\mathrm{spin}} = e^{-\beta H_{\mathrm{spin}}}/\operatorname{Tr}_{\mathcal S} e^{-\beta H_{\mathrm{spin}}}$. Consequently
+\[
+  \frac{1}{N^2}\sum_{x,y\in\Lambda}\varepsilon_x\varepsilon_y
+    \operatorname{Tr}_{\mathcal S}\!\big(\gamma_\beta^{\mathrm{spin}}\,\mathbf S_x\cdot\mathbf S_y\big)
+  = \lim_{r\downarrow 0} q_N(U,T) \ge b_L. \qedhere
+\]
+\end{proof}
+
+\appendix
+\section{Transfer audit and non-uniform hopping in higher dimensions}\label{app:transfer}
+
+This appendix supplies the step-by-step audit behind Lemma~\ref{lem:circle-replacement} and the paragraphs on dimension and hopping pattern in Section~\ref{sec:thermalcurrents}. Throughout, $\tau=\theta\tau_0$ with $\theta=\tau/\tau_0\in[1/2,1]$, the tested functional is $\mathcal N_\beta$ of \eqref{eq:thermal-test}, and all statements concern the full Fock space $\mathcal F$.
+
+\subsection{Three kinds of steps}\label{app:kinds}
+
+Every step of the local replacement estimates \cite[(4.9), (19.4)]{MS} is of one of three kinds.
+\begin{itemize}
+\item[(O)] \emph{Local operator statements.} Identities and insertion-norm bounds for operators supported in a polylogarithmic region. They do not involve the tested quantity, so they hold verbatim for any functional.
+\item[(T)] \emph{Linear test manipulations.} The integrand of a test near $(e,j)$ is rewritten, by an exact identity, as a finite or absolutely convergent combination of integrands of other admissible tests. Each resulting test is then bounded through the supremum, using the exposure rule. Such a step uses only three facts. First, the map $(\mathsf Y,\mathsf Z,f)\mapsto B^\circ_\lambda(\mathsf Y,\mathsf Z,f)$ is linear in the integrand. Second, enlarged tests are admissible in \eqref{eq:thermal-test}. Third, the record identities (Poisson/Mecke insertion and Duhamel motion) hold on $\mathbb T_\beta$. All three hold, by Lemma~\ref{lem:circle-replacement}. Hence every (T) step holds with $\|\cdot\|_{2\to2}$ replaced by $|\cdot|/\mathcal Z_\beta$ and $F(\lambda)$ by $\mathcal N_\beta(\lambda)$.
+\item[(P)] \emph{Parameter arithmetic.} Inequalities among $s$, $\omega_0$, $p$, $q$, $b$, $P$, $r$ and $L_1$. The only change is $s\mapsto\theta s$ in the clock means, slot widths and differentiated densities. The Chebyshev nodes and weights on $[\omega_0,1]$ do not depend on $s$. Clock means change by the factor $\theta\in[1/2,1]$, and each differentiated density by at most $\theta^{-1}\le2$.
+\end{itemize}
+
+\subsection{Table A.1: line-by-line audit}\label{app:table}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}c>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\hline
+\cite{MS} locator & Content & Kind & Why it holds for $B^\circ_\lambda/\mathcal N_\beta$, $\tau=\theta\tau_0$\\
+\hline
+\multicolumn{4}{l}{\emph{\cite[\S\S4.3--4.4]{MS}: time scale $s/U$, $d=3$}}\\
+\S4.3, omitting nearby phases & drop $e^{i(1-\lambda)h\varphi_{e'j'}}$ near $(e,j)$ & T & $|1-e^{iu}|\le|u|$ inside the record integral; restoration through $f$ on an enlarged exposure\\
+\S4.3, averaging over rings; (4.11) & Mecke insertion and factorial moments & T & rings on $\mathbb T_\beta$ are a Poisson process; identity per site and slot\\
+\S4.3, moving insertions; (4.12) & $\partial_u$ of an insertion is $X'+[G-\lambda hQ/\tau,X]$ & T & cut $\mathbb T_\beta$ outside the 13-cell arc (Lemma~\ref{lem:circle-replacement}); Duhamel for the two adjacent exponentials; $\|[Q,X]\|_{\rm ins}\le R^{o(1)}\|X\|_{\rm ins}$ is O\\
+\S4.3, time extrapolation; (4.13) & Chebyshev evaluation at $\omega=0$ & T/P & finite combination of actual transfers; weights on $[\omega_0,1]$ independent of $s$\\
+(4.14) & parameters for the time scale $s/U$ & P & $s=L_1^{-1/3}\mapsto\theta s$; all powers of $L_1$ unchanged\\
+(4.15) & $[Z_j,[G/U,Z_i]]=-rK_{ij}$ & O & per bond, with local $r_{ij}=t_{ij}/U$ (\cite[\S24.5]{MS})\\
+(4.16) & nested commutators along a path give the current & O & shortest path of length $\le 2dC_0b$ in \cite[\S12.1(iii)]{MS} (and $\le dC_0b$ in \cite[\S19]{MS})\\
+(4.17) & spectator estimator from clock counts & T & a bounded record function, clipped; enters only through the supremum\\
+(4.18) & $\frac1{k!}\|{\rm ad}^k_{G/U}X\|_{\rm ins}\le C^k\|X\|_{\rm ins}$ (one-site $X$) & O & degree $2d$ (\cite[\S12.1(ii)]{MS}); $C\mapsto(1+\varepsilon)C$ (\cite[\S24.5]{MS})\\
+rest of \S4.4 & record functions $\varphi_{ej}$ and the bound (4.9) & T & assembled from the rows above\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}c>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\hline
+\cite{MS} locator & Content & Kind & Why it holds for $B^\circ_\lambda/\mathcal N_\beta$, $\tau=\theta\tau_0$\\
+\hline
+\multicolumn{4}{l}{\emph{\cite[\S5]{MS}: exchange time scale $s/J$}}\\
+(5.1)--(5.3) & $s=e^{-L_2^2}$, $p$, $\omega_0$, $q$ & P & $s\mapsto\theta s$; (5.2) and (5.3) are unchanged up to constants\\
+\S5.1: (5.4)--(5.9), Lemmas~5.1, 5.2 & finite-order rotation; maps $\mathbb E$, $L$; interaction norms & O & ${\rm ad}_D$ has integer spectrum on number-preserving operators in every particle-number sector; Lemma~5.2 $\times(1+\varepsilon)$\\
+\S5.2: (5.10), (5.11) & factorization of $[V_Z,A_{iv}]$ & O & local operator identity\\
+Lemma~5.3; (5.12) & removal of a charge defect over a clean interval & T & $W_A(v)$ is a transfer; the ODE $W_A'=-\frac12W_A+\dots$ (forward $v$) and its depth-$q$ recursion are linear identities among transfers\\
+(5.13) & buffers exceed all fixed powers of $L_1$ and multiples of $\log(1/r)$ & P & buffer lengths in units of $1/U$ are $\ge cs\omega_0\theta/(Pr^2)\ge cs\omega_0/(2Pr^2)$\\
+\S5.3: Lemmas~5.4--5.8, (5.14)--(5.16) & flows, realized primitives, inversion, dressed words $P$ & O & algebra of local words; the Cauchy-estimate tail on $|r|=1/P_3$ is an operator bound\\
+\S5.4: (5.17)--(5.19) & motion of the physical insertion & O/T & (5.17), (5.18) are operator identities; (5.19) is bounded through the supremum\\
+\S5.5: (5.20), Prop.~5.9 & bounded record function, total cost $R^{o(1)}$ & T/P & (5.20) is arithmetic with $\theta$ absorbed; Prop.~5.9 supplies $\varphi_{ej}$ for (4.9)\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}c>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\hline
+\cite{MS} locator & Content & Kind & Why it holds for $B^\circ_\lambda/\mathcal N_\beta$, $\tau=\theta\tau_0$\\
+\hline
+\multicolumn{4}{l}{\emph{\cite[\S12]{MS} ($d\ge4$) and \cite[\S19, Steps~3--6]{MS} (long exchanges)}}\\
+\S12.1(i)--(viii) & balls, degree, paths, insertion costs, spectator count and clip, spectator mass, exchange regime, $m$ vs.\ $p$ & O/P & dimension enters through $(2\rho_0+1)^d$, $2d$ and $d$ in path lengths; polylogarithmic\\
+\S12.2: (12.2) & clipped estimator in $d\ge4$ & T/P & bounded record function; counts unchanged by $\theta$ up to constants\\
+\S12.3 & conclusion of (4.9) for $d\ge4$ & T & as \S4.4\\
+\S19 Step~3 & time scale $s/U$; long exchange & O/P & path $\le dC_0b$; $O(1+db)$ slots; slots in $(0,1/3)$\\
+\S19 Step~4 & weighted cutoff $\Upsilon(k)$; bounds on $v_i$ & T/P & see \S\ref{app:param}\\
+\S19 Step~5 & motion with many diagonal factors & T & clock identity and (4.12)\\
+\S19 Step~6(i)--(iv) & time scale $s/J$; (19.5); clipping & O/T/P & see \S\ref{app:param}; Step~6(iii) uses no semigroup property of a compressed evolution, consistent with (T)\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{The \texorpdfstring{$d$}{d}-dimensional parameter check for \texorpdfstring{\cite[\S19]{MS}}{[MS, Sec. 19]}}\label{app:param}
+
+The labels of Theorem~\ref{thm:thermal-current} satisfy the hypotheses of \cite[Corollary~19.2]{MS}: $\sum_i|\alpha_i|\le C\xi$ and $\max_i|\alpha_i|\le C\xi/b^2$, with $\xi=L_1^{1.08}$ and $b=\lfloor L_1^{.98}\rfloor_2$. These hypotheses do not depend on $d$. We check the quantities named in \cite[\S19, Steps~3--6]{MS}.
+\begin{enumerate}
+\item \emph{Path length and slots} (Step~3). For $|x-y|_\infty\le C_0b$ a shortest lattice path in $\mathbb Z^d$ has length $l\le dC_0b$, in place of $2C_0b$. The number of endpoint, special and path slots is $O(1+db)$, which is polylogarithmic.
+\item \emph{Ball counts.} A ball of radius $\rho_0$ contains at most $(2\rho_0+1)^d$ sites. For polylogarithmic $\rho_0$ this is polylogarithmic, as in \cite[\S12.1(i)]{MS}. The sites of a term of the time expansion number $O((m+b+q+p+1)(q+2))$, again polylogarithmic.
+\item \emph{Step~4 bounds.} The common ordinary slot has Poisson mean $\ell\ge c\,\theta s\omega_0\ge\frac c2L_1^{-11/24}$. With $v_i$ as in \cite[\S19, Step~4]{MS}, the bounds
+\[
+ \max_iv_i\le CL_1^{1.08-1.96+11/24},\qquad
+ \ell\sum_iv_i^2\le CL_1^{2(1.08)-1.96+11/24}\le CL_1^{.659}
+\]
+hold with $C$ at most doubled, since they use only the coefficient hypotheses and $\ell^{-1}$. With $D_0=\lfloor L_1^{1/4}\rfloor$ one still has $D_0\max_iv_i=o(1)$, because $\frac14+1.08-1.96+\frac{11}{24}<-0.17$. The cutoff $\log\Upsilon(k)\le L_1^{7/8}$ and the falling-factorial bounds are unchanged.
+\item \emph{Step~6(iv) slot clipping.} At the actual widths the clock mean of every slot satisfies $\mu_j\ge c\,\theta s\omega_0/(Pr^2)\ge cs\omega_0/(2Pr^2)$. By \cite[(19.5), (5.13)]{MS} this exceeds every fixed power of $L_1$ and every fixed multiple of $\log(1/r)$. Clipping at $k_j>\mu_j(1+1/n_s)$ keeps the retained product at most $e$. The falling-factorial comparison with $d_*=\lceil Cn_sL_1^2\rceil$ is unchanged, and (5.20) becomes $\exp(C(b+1)+C(q+1)\log P+C(b+q+1)\log(Pp^2/s)+O(b+q+1))=R^{o(1)}$.
+\item \emph{The tail radius $P_3$.} The number $m\le P$ of ordinary factors is polylogarithmic. A fixed polylogarithmic $P_3\ge CmP^C$ gives the tail $Ce^{C(b+1)}(rP_3)^{q+1}$ of \cite[\S19, Step~6]{MS}, which is $O(R^{-A-4})$ by $(Pr)^{q-2}\le R^{-A-10}$ in (19.5).
+\end{enumerate}
+In every item $d$ enters only through polylogarithmic counts and through path factors $e^{O_d(b)}=R^{o(1)}$. In the short-time regime $b\log(1/r)\le L_1^{.98}L_2^3=o(\log R)$.
+
+\subsection{Non-uniform hopping in every dimension \texorpdfstring{$d\ge3$}{d >= 3}}\label{app:nonuniform}
+
+\cite[\S24]{MS} treats near-uniform hopping only for $d=3$ and only for ground states (\cite[\S24, \S24.8]{MS}). The positive-temperature framework is Sections~\ref{sec:thermalseed}--\ref{sec:thermalcurrents}. The following proposition collects the local adjustments needed for $d\ge4$. Write $w_{ij}=(t_{ij}/t)^2$. For $0\le\varepsilon\le1/20$ and $t_{ij}/t\in[1-\varepsilon,1+\varepsilon]$ we have $|w_{ij}-1|\le3\varepsilon$ and $w_{ij}\ge(1-\varepsilon)^2$.
+
+\begin{proposition}\label{prop:nonunif-higher-d}
+Let $d\ge3$ and $0\le\varepsilon\le1/20$. Every pattern in $\mathcal T_\varepsilon$ satisfies the following.
+\begin{enumerate}
+\item[(i)] \emph{Local source bound.} \cite[Theorem~10.1]{MS} (for $d=3$, \cite[Theorem~2.1]{MS}) holds with the additional error $C_1(d)\,\varepsilon JT^dk$ on its right side, as in \cite[Proposition~24.3]{MS}.
+\item[(ii)] \emph{Finitely many scales.} \cite[Proposition~11.2]{MS} (for $d=3$, \cite[Proposition~3.4]{MS}) holds under the hypothesis
+\[
+ \frac{\langle H_Q-E_Q\rangle}{JS^d}+r+S^{-1}+C_2(d)\,\varepsilon\le c_1b^{-2},
+\]
+the $d$-dimensional form of \cite[(24.6)]{MS}. The seed estimate holds for $\varepsilon\le\varepsilon_1(d,T)$, chosen after $T$.
+\item[(iii)] \emph{Currents.} \cite[\S\S4--5, 12, 19~Steps~3--6]{MS}, including the clipped estimator \cite[\S12.2]{MS}, hold with constants multiplied by $\exp(O_d(b+q+1))=R^{o(1)}$, uniformly in $0\le\varepsilon\le1/20$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The proof of \cite[Proposition~24.3]{MS} compares the weighted and the uniform spin Hamiltonians on the reference torus $\Lambda'$ of side $12T$. In $\mathbb Z^d$, $\Lambda'$ has $d(12T)^d$ bonds. Each bond term is a fixed multiple of $\mathbf S_i\cdot\mathbf S_j-\frac14$, of norm at most one, and each coupling differs from its uniform value by at most $3\varepsilon$ times that value. Hence
+\[
+ \|H^w_s-H_s\|\le C_1(d)\,\varepsilon JT^d,
+\]
+with $C_1(d)$ depending only on $d$ and the normalization of $H_s$ in Section~\ref{sec:thermalseed}.
+The pressure is 1-Lipschitz in operator norm, so this enters once per inserted cube in the telescoping of \cite[\S10.5]{MS}. With at most $11^d$ colours the total new error is at most $C_1(d)\varepsilon JT^dk$, after renaming $C_1(d)$. This is the bound used in the proof of Theorem~\ref{thm:thermalsource}.
+
+(ii) The edge-by-edge computation of \cite[\S24.2]{MS} is local and gives the compressed second-order term $H^w_2=4\sum_{\langle ij\rangle\subset Q}w_{ij}(\mathbf S_i\cdot\mathbf S_j-\frac14)$ on an open cube $Q$ of side $S$ in any dimension. Then
+\[
+ \bigl\|\tfrac14H_2^w-\tfrac14H_2^1\bigr\|\le\sum_{\langle ij\rangle\subset Q}|w_{ij}-1|\le3d\,S^d\varepsilon .
+\]
+The comparison state on the uniform periodic cube therefore satisfies the $d$-dimensional analogue of \cite[(24.5)]{MS}, with $18\varepsilon$ replaced by $C(d)\varepsilon$. Because the proof of \cite[Proposition~11.2]{MS} uses symmetry only for that comparison state (as noted for $d=3$ in \cite[\S24.1]{MS}), it holds under the displayed hypothesis. In the length estimate one needs $C_2(d)\varepsilon\le\frac12c_1b^{-2}$. Since $S<256\ell\le256T^{1/2}$ and $b\le16\kappa_0T^{1/4}$, this holds for $\varepsilon\le c(d)T^{-1/2}$. In the directional estimate, (i) applied to the $k$ enclosing boxes of side $2R+1$, $R=\lceil(C_*+10)T\rceil$, adds $C_1(d)\varepsilon J(2R+1)^dk$. Since $T$ is fixed before $\varepsilon$, this is absorbed into the fixed error allowance of the $d$-dimensional directional estimate as soon as
+\[
+ \varepsilon\le\varepsilon_1(d,T):=\min\Bigl\{c(d)T^{-1/2},\ \bigl(C_1(d)(2(C_*+10)+3)^dT^d\bigr)^{-1}\Bigr\},
+\]
+as for $d=3$ in \cite[\S24.4]{MS}. The function $\varepsilon_1$ does not depend on $r$, $L$, $k$, $m$, the positions or the pattern.
+
+(iii) We use \cite[\S24.5]{MS}, read with \cite[\S12.1]{MS} for $d\ge4$.
+\begin{itemize}
+\item The matrix representation, the Poisson representation \cite[(4.5)]{MS} with one-leg kinetic matrix $(t_{ij})$, the insertion norm and the exposure rule are unchanged.
+\item In \cite[(4.15)]{MS} each bond carries its own $r_{ij}=t_{ij}/U\in[r(1-\varepsilon),r(1+\varepsilon)]$. Writing each bond hopping $K_{ij}$ via \cite[(4.15)]{MS} uses coefficient $-1/r_{ij}$, so along a path of length $\le dC_0b$ (or $\le 2dC_0b$ in \cite[\S12.1(iii)]{MS}) the relative coefficient variation grows by at most $(1-\varepsilon)^{-2dC_0b}=R^{o(1)}$.
+\item \cite[(4.18)]{MS} holds with $C$ replaced by $(1+\varepsilon)C$.
+\item In \cite[\S5]{MS}, the averaging map depends only on the integer spectrum of ${\rm ad}_D$. The rotation is built from the weighted hopping, and the norm bounds of \cite[Lemma~5.2]{MS} acquire a factor $(1+\varepsilon)$.
+\item The leading effective term is $4w_{ij}(\mathbf S_i\cdot\mathbf S_j-\frac14)$, and the realized exchange is normalized by $8w_{ij}\ge8(1-\varepsilon)^2$.
+\end{itemize}
+A dressed word has $O(m+b+q+1)$ slots (\cite[(5.3), \S19~Step~6(iv)]{MS}), of which at most $O_d(b+q+1)$ are hopping-dependent or differentiated; untouched ordinary phase pulses have insertion cost one. Each affected slot acquires a factor at most $(1+\varepsilon)^{O_d(1)}$ or $(1-\varepsilon)^{-O_d(1)}$, so the full dressed-word bound changes by at most $\exp(O_d(b+q+1))$. This is $R^{o(1)}$ because $(1+b+q)\log(Pp^2/s)=o(L_1)$ by \cite[(19.5)]{MS}. The spectator coefficients of the clipped estimator \cite[\S12.2]{MS} come from the symbols, not from the hopping, so (12.2) is unchanged. All $\varepsilon$-dependent factors are bounded uniformly on $[0,1/20]$.
+\end{proof}
+
+\enlargethispage{3\baselineskip}
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{9}
+\bibitem{DLS}
+F.~J. Dyson, E.~H. Lieb and B.~Simon,
+Phase transitions in quantum spin systems with isotropic and nonisotropic interactions,
+\emph{J. Stat. Phys.} \textbf{18} (1978), 335--383.
+
+\bibitem{KLS}
+T.~Kennedy, E.~H. Lieb and B.~S. Shastry,
+Existence of N\'eel order in some spin-$1/2$ Heisenberg antiferromagnets,
+\emph{J. Stat. Phys.} \textbf{53} (1988), 1019--1030.
+
+\bibitem{Lieb93}
+E.~H. Lieb,
+The Hubbard model: Some rigorous results and open problems,
+\href{https://arxiv.org/abs/cond-mat/9311033v2}{arXiv:cond-mat/9311033v2} (1993).
+
+\bibitem{Lieb99}
+E.~H. Lieb,
+\href{https://web.math.princeton.edu/~aizenman/OpenProblems_MathPhys/9901.HeisenbergFerr.html}{Long range order for the quantum Heisenberg model},
+in \emph{Open Problems in Mathematical Physics}, M.~Aizenman (ed.),
+International Association of Mathematical Physics (1999).
+
+\bibitem{MS}
+A.~Mishra and A.~Senthilkumar,
+N\'eel order at strong coupling in the half-filled Hubbard model,
+\href{https://arxiv.org/abs/2612.23527v2}{arXiv:2612.23527v2} (2026).
+\end{thebibliography}
+
+\end{document}

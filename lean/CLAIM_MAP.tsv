@@ -1,0 +1,36 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Section 1.1: the canonical anticommutation relations, two annihilation operators	99-100	ThermalHubbard.sec_1_1_car_ann	PROVED	For the concrete operators on the Fock space with Jordan-Wigner signs.
+Section 1.1: the canonical anticommutation relations, one annihilation and one creation operator	99-100	ThermalHubbard.sec_1_1_car_mixed	PROVED	For the concrete operators on the Fock space with Jordan-Wigner signs.
+Section 1.1: the mean occupation is 1 at every site (half filling)	121-125	ThermalHubbard.sec_1_1_half_filling	PROVED	For every real interaction u and all symmetric real hopping strengths on an even torus.
+Section 1.1: the order parameter q_N is real	127-142	ThermalHubbard.sec_1_1_order_real	PROVED	Implicit in the paper.
+Theorem 1.1: thermal Neel order, q_N(U,T) >= b_L	157-166	ThermalHubbard.thm_1_1	PROVED GIVEN the alignment consequence of the estimate (26) of Section 4	One explicit hypothesis, not proved in Lean: AngularEstimate (h26), the alignment consequence of the paper's estimate (26) for one box at the largest dyadic scale. The constants are the same in the hypothesis and in the conclusion.
+Theorem 1.1, last sentence: the lower limit along even sides is at least .0036	165	ThermalHubbard.thm_1_1_lower_limit	PROVED GIVEN Theorem 1.1	One explicit hypothesis: ThermalNeelOrder (h11), the statement of Theorem 1.1, which thm_1_1 derives from AngularEstimate. Uniform in the parameters.
+Section 1.2: the numbers b_L tend to .0036	150-165	ThermalHubbard.sec_1_2_lower_bound_limit	PROVED	A statement on the numbers b_L only.
+Theorem 1.2: p_N(U,T) = 2 q_N(U,T) / 3 at every positive temperature	168-173	ThermalHubbard.thm_1_2_identity	PROVED	For every real U and all symmetric real hopping strengths on an even torus.
+Theorem 1.2: the pair correlation matrix has an eigenvalue of at least 2 N q_N(U,T) / 3	168-173, 1593	ThermalHubbard.thm_1_2_eigenvalue	PROVED	The matrix is Hermitian.
+Theorem 1.2: the pair correlation matrix has an eigenvalue of at least 2 N b_L / 3	168-173	ThermalHubbard.thm_1_2	PROVED GIVEN Theorem 1.1	One explicit hypothesis: ThermalNeelOrder (h11), the statement of Theorem 1.1, which thm_1_1 derives from AngularEstimate.
+Theorem 1.3: c_N(U,T) = 4 q_N(U,T) / 3 at every positive temperature	175-178	ThermalHubbard.thm_1_3_identity	PROVED	For every real U and all symmetric real hopping strengths on an even torus.
+Theorem 1.3: c_N(U,T) >= 4 b_L / 3	175-178	ThermalHubbard.thm_1_3	PROVED GIVEN Theorem 1.1	One explicit hypothesis: ThermalNeelOrder (h11), the statement of Theorem 1.1, which thm_1_1 derives from AngularEstimate.
+Theorem 1.4: the order bound for the nonuniform Heisenberg antiferromagnet	186-195	ThermalHubbard.thm_1_4	PROVED GIVEN Theorem 1.1	One explicit hypothesis: ThermalNeelOrder (h11), the statement of Theorem 1.1, which thm_1_1 derives from AngularEstimate. The constants of Theorem 1.1 are kept.
+Equation (3): relative entropy and free energy	253-260	ThermalHubbard.eq_3	PROVED	For Gibbs states of any Hermitian matrix.
+Equation (3): the relative entropy to the Gibbs state is nonnegative	253-260	ThermalHubbard.eq_3_nonneg	PROVED	
+Inequality (4): Gibbs variational duality	260-264	ThermalHubbard.eq_4	PROVED	
+Lemma 2.1, inequality (5): the Gibbs tilt inequality	270-276	ThermalHubbard.lemma_2_1	PROVED	For any Hermitian matrix H and any positive definite matrix A.
+Lemma 2.1, equation (6): the commutator term	277-281	ThermalHubbard.lemma_2_1_cosh	PROVED	
+Lemma 2.1, inequality (7): the averaged form	282-287	ThermalHubbard.lemma_2_1_average	PROVED	For any probability space.
+Lemma 2.2, part (1), inequality (8): the local charge bound	332-339	ThermalHubbard.lemma_2_2_1	PROVED	The constant depends only on the dimension.
+Theorem 3.4: the current bound, from the pressure bound of Proposition 3.3	698-714	ThermalHubbard.thm_3_4	PROVED GIVEN the bound of Proposition 3.3	One explicit hypothesis, not proved in Lean: the pressure bound (h33), for the operators Q and -Q.
+Section 2.3 and Section 4: the product measurement has a probability law	499, 1554-1569	ThermalHubbard.sec_4_law_probability	PROVED	For the Gibbs state of any Hermitian operator on the Fock space.
+Section 4, macroscopic order: the second moment of the mean recorded vector	1554-1569	ThermalHubbard.sec_4_second_moment	PROVED	One summed identity.
+Section 5: the partial particle-hole transformation	1576-1581	ThermalHubbard.sec_5_shiba	PROVED	One unitary for all symmetric real bond hoppings on the even torus and all real U.
+Section 5: the strong-coupling limit of the order parameter at fixed volume	1596-1625	ThermalHubbard.sec_5_strong_coupling	PROVED	For any finite set of sites and all symmetric real weights without diagonal terms. The trace-norm limit of the states is not stated as a separate theorem.
+Section 4: the estimate (26) and its multiscale induction	771-1553		not formalized	Its alignment consequence at the largest dyadic scale is the hypothesis h26.
+Lemma 2.2, part (2), inequality (9): the cube-energy bound	340-345		not formalized	
+Theorem 2.3: the local source bound	392-411		not formalized	
+Theorem 2.4: the seed estimate	501-514		not formalized	
+Lemma 3.1: the normalized trace bound	616-622		not formalized	
+Lemma 3.2: local replacement on the circle	651-659		not formalized	
+Proposition 3.3: the pressure bound	674-683		not formalized	Its bound is the hypothesis h33 of thm_3_4.
+Theorem 3.5: the short-current estimate	720-736		not formalized	
+Lemma 4.1: the horizontal primitive	1175-1203		not formalized	
+Appendix A, with Proposition A.1	1628-1770		not formalized	

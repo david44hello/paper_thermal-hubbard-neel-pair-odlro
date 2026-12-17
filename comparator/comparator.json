@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "ThermalHubbard",
+  "definition_names": [],
+  "theorem_names": [
+    "ThermalHubbard.sec_1_1_car_ann",
+    "ThermalHubbard.sec_1_1_car_mixed",
+    "ThermalHubbard.sec_1_1_half_filling",
+    "ThermalHubbard.sec_1_1_order_real",
+    "ThermalHubbard.sec_1_2_lower_bound_limit",
+    "ThermalHubbard.eq_3",
+    "ThermalHubbard.eq_3_nonneg",
+    "ThermalHubbard.eq_4",
+    "ThermalHubbard.lemma_2_1",
+    "ThermalHubbard.lemma_2_1_cosh",
+    "ThermalHubbard.lemma_2_1_average",
+    "ThermalHubbard.lemma_2_2_1",
+    "ThermalHubbard.thm_3_4",
+    "ThermalHubbard.sec_4_law_probability",
+    "ThermalHubbard.sec_4_second_moment",
+    "ThermalHubbard.thm_1_1",
+    "ThermalHubbard.thm_1_1_lower_limit",
+    "ThermalHubbard.sec_5_shiba",
+    "ThermalHubbard.thm_1_2_identity",
+    "ThermalHubbard.thm_1_2_eigenvalue",
+    "ThermalHubbard.thm_1_3_identity",
+    "ThermalHubbard.thm_1_2",
+    "ThermalHubbard.thm_1_3",
+    "ThermalHubbard.sec_5_strong_coupling",
+    "ThermalHubbard.thm_1_4"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
